@@ -449,11 +449,20 @@ minutes between blocks all fit that description and are not separated here.
 
 ## Addendum files
 
+* Figures, drawn from the same frames and the same decomposition as the tables
+  above (`figures/` in the re-shoot session):
+  * `psf_two_angles.png` - the spot at both mount angles for 450 nm, 550 nm and
+    the pass-through, with the leftover change beside each pair;
+  * `psf_radial_profile.png` - unmasked azimuthal mean against radius, with the
+    sensor noise floor marked;
+  * `psf_azimuthal_two_angles.png` - the four planes of the azimuthal profile,
+    both blocks overlaid.
 * Re-shoot session: `D:\datasets\axon20\udc_450_recheck_20261127\` (`S1_*`,
   `S2_*` brackets, `tilt.jsonl`, `RECHECK_PLAN.json`, `driver.log`,
   `change_analysis.json`).
 * Diagnostics, not committed as library code: `_remote_b2_ruler.py` (known
   rotation on B2's own frames), `_remote_change_analysis.py` (residual
   decomposition, azimuthal shift, radial fit, spectra), `_remote_core_probe.py`
-  (usable-pixel count). They live with the session's run notes, not in
-  `scripts/`, because they carry session paths and are one-use.
+  (usable-pixel count), `_remote_psf_figure.py` (the three figures). They live
+  with the session's run notes, not in `scripts/`, because they carry session
+  paths and are one-use.
