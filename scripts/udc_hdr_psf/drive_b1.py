@@ -477,6 +477,10 @@ def main(argv=None) -> int:
                         help="shortest exposure of the single bracket")
     parser.add_argument("--one-dark", default=None,
                         help="B2 rotation session: capture one dark set under this label and exit")
+    parser.add_argument("--one-passthrough", default=None,
+                        help="capture one broadband pass-through set under this label and exit, "
+                             "so the zero-order anchor can sit at the same mount angle as an "
+                             "adjacent monochromatic bracket")
     parser.add_argument("--assume-ceiling-dn", type=float, default=None,
                         help="seed the session ceiling, e.g. 1023 from the B1 plateau")
     args = parser.parse_args(argv)
@@ -731,16 +735,25 @@ def main(argv=None) -> int:
         return record
 
     tls = TLSService()
-    tls.connect()
-    _CLOSERS.append(tls.close)
-    try:
-        initial = asdict(tls.get_status())
-        initial.pop("serial_number", None)
-        if not initial["connected"] or initial["moving"] or initial["grating"] != 1:
-            raise RuntimeError("TLS is not connected/idle on grating 1: " + json.dumps(initial))
-    except Exception:
-        tls.close()
-        raise
+    if args.one_dark:
+        # A dark set is measured with the source occluded, so it must not depend
+        # on the monochromator's USB link.  Coupling the black level to a device
+        # the measurement does not use turns a dropped USB cable into a failed
+        # dark instead of a fact about the sensor.
+        initial = {"connected": False, "moving": False, "grating": None,
+                   "skipped": "dark set: the source is not used, so the TLS is not opened"}
+    else:
+        tls.connect()
+        _CLOSERS.append(tls.close)
+        try:
+            initial = asdict(tls.get_status())
+            initial.pop("serial_number", None)
+            if not initial["connected"] or initial["moving"] or initial["grating"] != 1:
+                raise RuntimeError("TLS is not connected/idle on grating 1: "
+                                   + json.dumps(initial))
+        except Exception:
+            tls.close()
+            raise
 
     def tls_status(nominal=None):
         status = asdict(tls.get_status())
@@ -1056,7 +1069,7 @@ def main(argv=None) -> int:
     # The rotation session interleaves three mount states with three bands.
     # Reusing one proven bracket here, rather than a second capture stack,
     # keeps the B2 record directly comparable with B1.
-    if args.one_bracket or args.one_dark:
+    if args.one_bracket or args.one_dark or args.one_passthrough:
         if args.assume_ceiling_dn is not None:
             protocol["session_ceiling_dn"] = float(args.assume_ceiling_dn)
             protocol["session_ceiling_source"] = (
@@ -1095,6 +1108,45 @@ def main(argv=None) -> int:
                               "run_ids": run_ids}), flush=True)
             if not verified:
                 raise RuntimeError("Single dark set failed verification")
+            return 0
+
+        if args.one_passthrough:
+            # The zero-order anchor has to be captured at the mount angle it is
+            # compared at, not once per session.  B1's own pass-through stage runs
+            # before the sweep and is skipped here, so this one-shot does the two
+            # things that stage does (grating to pass-through, same broadband
+            # ladder) and nothing else.
+            tls.set_pass_through(timeout_s=120.0)
+            time.sleep(args.tls_settle_s)
+            status = tls_status()
+            label = args.one_passthrough
+            target, run_ids = invoke(label, passthrough_plan(PASSTHRU_TIERS_US, label))
+            found = measure(target, PASSTHRU_TIERS_US)
+            shortest = found["analysis"]["core"]
+            saturated_floor = (shortest["core_saturated_fraction"] > 0.5
+                               or shortest["core_dn_shortest_tier"] >=
+                               0.95 * (found["analysis"]["ceiling"]["used_for_merge_dn"] - 64.0))
+            record = {
+                "stage": "b2_passthrough", "label": target.name,
+                "tiers_us": list(PASSTHRU_TIERS_US), "run_ids": run_ids,
+                "peak_xy": found["peak_xy"], "window_xywh": found["window_xywh"],
+                "tls_status": status, "analysis": found["analysis"],
+                "verdict": found["verdict"], "drift": found["drift"],
+                "core": shortest, "colour": colour_at(found),
+                "shortest_tier_saturated": saturated_floor,
+                "usable": not saturated_floor,
+                "recorded_utc": utc_now(),
+                "note": ("Broadband zero-order pass-through of the same lamp through the same "
+                         "50 um pinhole at the same mount angle as the adjacent brackets. Its "
+                         "spectrum and absolute power are unmeasured: a reference white for this "
+                         "sensor, not a colorimetric white."),
+            }
+            one_shot(output / f"{target.name}.json", record)
+            print(json.dumps({"one_passthrough": target.name,
+                              "usable": record["usable"],
+                              "peak_dn": round(shortest["core_dn_shortest_tier"], 1),
+                              "core_saturated": round(shortest["core_saturated_fraction"], 3),
+                              "run_ids": run_ids}), flush=True)
             return 0
 
         if args.one_bracket:

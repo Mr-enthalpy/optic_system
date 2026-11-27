@@ -345,3 +345,25 @@ def test_the_phase_analysis_calls_a_display_fixed_pattern_display_fixed(tmp_path
     result = json.loads((session / "harmonic_rotation.json").read_text(encoding="utf-8"))
     assert abs(result["by_band"]["550"]["slope"]) < 0.10
     assert result["by_band"]["550"]["class"] == "display_consistent"
+
+
+def test_a_pass_through_record_is_measurable_only_when_its_stage_is_named(tmp_path):
+    # The broadband anchor is written by the pass-through code path, so its
+    # record carries a different stage.  The bracket-only default must stay
+    # bracket-only, or B2's own numbers would start picking up other records.
+    session = _session(tmp_path, {state: 0.0 for state in ab.STATES},
+                       [0.0] * len(ab.STATES))
+    label = f"{ab.STATES[0]}_450nm"
+    path = session / f"{label}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["stage"] = "b2_passthrough"
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+    assert ab.find_bracket_record(session, label) is None
+    assert ab.measure_bracket(session, label, plane="Gr")["ok"] is False
+
+    stages = ("b2_bracket", "b2_passthrough")
+    assert ab.find_bracket_record(session, label, stages=stages) is not None
+    measured = ab.measure_bracket(session, label, plane="Gr", stages=stages)
+    assert measured["ok"], measured.get("reason")
+    assert abs(measured["center_xy"][0] - CENTRE[0]) < 0.5

@@ -113,8 +113,14 @@ def read_jsonl(path):
     return rows
 
 
-def find_bracket_record(session, label):
-    """The newest per-bracket JSON the driver wrote for ``label``."""
+def find_bracket_record(session, label, stages=("b2_bracket",)):
+    """The newest per-bracket JSON the driver wrote for ``label``.
+
+    ``stages`` names the record kinds that count.  Brackets and the broadband
+    pass-through bracket are written by different code paths and carry different
+    ``stage`` values; the default keeps the bracket-only behaviour that produced
+    the B2 numbers.
+    """
     best = None
     for path in Path(session).glob(f"{label}*.json"):
         if path.name.endswith("_verified.json"):
@@ -123,7 +129,7 @@ def find_bracket_record(session, label):
             record = json.loads(path.read_text(encoding="utf-8-sig"))
         except Exception:
             continue
-        if record.get("stage") != "b2_bracket":
+        if record.get("stage") not in stages:
             continue
         if best is None or path.stat().st_mtime_ns > best[0].stat().st_mtime_ns:
             best = (path, record)
@@ -158,7 +164,8 @@ def bracket_plan(session):
     return plan
 
 
-def measure_bracket(session, label, plane="Gr", radii=RADII_PX, azimuths=AZIMUTHS):
+def measure_bracket(session, label, plane="Gr", radii=RADII_PX, azimuths=AZIMUTHS,
+                    stages=("b2_bracket",)):
     """Sub-pixel centre and one plane's azimuthal modulation for one bracket.
 
     The shortest tier is the one whose core is below the ceiling, and the
@@ -177,7 +184,7 @@ def measure_bracket(session, label, plane="Gr", radii=RADII_PX, azimuths=AZIMUTH
     is not a peak at all (the long tiers find the first ceiling code tens of
     pixels away), still refuses.
     """
-    found = find_bracket_record(session, label)
+    found = find_bracket_record(session, label, stages=stages)
     if found is None:
         return {"ok": False, "reason": f"no bracket record for {label}"}
     path, record = found
