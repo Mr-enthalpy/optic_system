@@ -159,11 +159,85 @@ known sign and size.
 `analyse_b2_phase.py` writes `harmonic_rotation.json` next to
 `angular_analysis.json`; the numbers and their reading are in the result report.
 
+## Later the same day: a different question
+
+Added after everything above. It does not replace the registered analysis; it
+records that the registered analysis was carried out at radii where the estimator
+does not work, and what was asked instead.
+
+### The estimator's validity region was never measured
+
+Injecting a rotation of known size into a stored patch and asking the estimator
+to return it is cheap and decisive. Done on B2's own frames (`P1_450nm` batch 5,
+`P1_550nm` batch 8; driver `_remote_b2_ruler.py`):
+
+| radius | true rotation | 450 nm result (Gr, Gb, B, R) |
+| --- | --- | --- |
+| 1.5-6 px | +17.25 | -27.1, -4.1, -12.3, -23.5 |
+| 1.5-6 px | -17.25 | +7.5, +23.4, +12.9, +24.6 |
+| 10-16 px | +17.25 | -16.2, -19.2, recovered within a few degrees |
+
+The 1.5-6 px values are neither zero nor the injected value, and the two signs do
+not mirror. At 10-16 px the injected angle comes back, with the sign the
+convention predicts for a mount-fixed pattern. `RADII_PX` in `analyse_b2.py` is
+`1.5-6.0`, so every number in the registered table above was read inside the
+invalid region.
+
+### Why the core cannot be recovered from this data
+
+The re-shoot's shortest tiers still saturate the core. Counting usable plane
+pixels inside r = 12 px after removing the ceiling and a 3 px guard:
+
+| condition | shortest tier | usable plane pixels of ~113 |
+| --- | --- | --- |
+| 450 nm | 2000 us | 9-11 |
+| 550 nm | 784 us | 3-15 |
+| pass-through | 224 us | 9-15 |
+
+No ladder goes shorter, so the core is not re-analysable from existing captures.
+It needs a new exposure ladder, which was not authorised and not taken.
+
+### What was asked instead
+
+Not "how much did it turn" but "what is left after the best rigid motion". The
+change between two blocks is decomposed in a fixed order, each stage fitted on
+what the previous stage left: a gain and offset, a sub-pixel translation, a
+quadratic field term, then a rigid rotation. Separately, the azimuthal profile is
+compared on a pixel set shared by both images: a structure fixed to the phone
+does not move, a structure fixed to the lab appears rotated by the measured roll.
+
+Validation of the three instruments, on synthetic patches with a known answer:
+
+| instrument | put in | recovered |
+| --- | --- | --- |
+| translation fit | 0.40, -0.25 px | 0.40, -0.25 px, 0.31% residual |
+| localised-ghost finder | 14 px right, 9 px up | 15, 9 |
+| azimuthal profile shift | 6 deg | 6 deg, self-comparison 0.05 deg |
+| radial scale fit | 2.0% | 2.08% |
+
+### Limits of this addition
+
+* **Two mount angles only**, one pair each. It answers "do these two blocks
+  differ by a rotation", not "what is the slope against roll".
+* **The two blocks are not photometrically identical.** The 450 and 550 lamps
+  were 34-38% dimmer in the second block, the pass-through 14%. That is fitted
+  out, but it also shrinks the usable area: under a fixed DN floor the dimmer
+  450 halo survives only to about r = 26 px.
+* **A shared ~12% radial change remains** after gain, translation, field and
+  rotation, in all three conditions including the one with no grating. It is not
+  a rotation (adding the rotation term changes R2 by 0.000-0.003) and not a pure
+  radial scale (1.5% scale explains 16% of it). Focus, lamp spectrum and thermal
+  drift over the 54 minutes between blocks are all consistent with it and are not
+  separated here.
+* **The azimuthal comparison needs a relative mask** for 450 nm, because the
+  dimmer block's faint halo falls below a fixed threshold. Both the absolute and
+  the relative masks are reported; they agree where both are available.
+
 ## Tests
 
-`523 passed, 3 skipped` in the local environment (`pytest -q`), including new
-rotation, harmonic-phase, driver and B2 analysis tests. No hardware was touched by
-the tests.
+`532 passed, 3 skipped` in the local environment (`pytest -q`), including the
+re-shoot driver and the `stages=` whitelist; the count was 523 when the
+registered analysis was written. No hardware was touched by the tests.
 
 ## Limits that remain
 

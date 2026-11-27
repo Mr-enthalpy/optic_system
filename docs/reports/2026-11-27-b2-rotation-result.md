@@ -295,6 +295,146 @@ to opt out), with the outcome recorded in the page state.
 A separate failure, unrelated to storage, was one `ADB export timed out` during
 the first 650 nm P3 re-shoot with 50 GB free; the retry succeeded.
 
+## Addendum, later on 2026-11-27: the registered radii were not measurable, and the halo does not turn
+
+Everything above was written before this section. The registered analysis, the
+harmonic-phase check and the `unresolved` verdict are unchanged and remain in
+place. What follows is a separate measurement, taken after a two-angle re-shoot,
+which changes how the registered numbers should be read.
+
+Timing, because it matters: the registered analysis and the harmonic check ran
+earlier in the day on the B2 session. The re-shoot `S1` ran 05:25-05:36 UTC and
+`S2` 06:19-06:30 UTC with a measured roll change of 17.282 deg. The known-rotation
+validity test and the residual analysis below were written *after* both, and the
+validity test is decisive, so the order of work is: result first, diagnosis after.
+
+### 1. The estimator does not work at the radii that were registered
+
+`RADII_PX` in `analyse_b2.py` is `1.5-6.0` px. Injecting a known rotation into
+B2's own stored frames and asking the estimator to return it:
+
+| radius | injected | 450 nm, P1 batch 5 (Gr, Gb, B, R) |
+| --- | --- | --- |
+| 1.5-6 | +17.25 | -27.1, -4.1, -12.3, -23.5 |
+| 1.5-6 | -17.25 | +7.5, +23.4, +12.9, +24.6 |
+| 3-6 | +17.25 | -27.1, -4.1, -12.4, -23.7 |
+| 10-16 | +17.25 | -16.2, -19.2 (order scatter 24-25 deg) |
+
+Neither sign returns the injected value in the registered window, and the two
+signs do not mirror. At 10-16 px the magnitude comes back with the sign the
+convention predicts for a mount-fixed pattern. So the registered table measured
+the shape of the saturated core, not a rotation of the PSF.
+
+This is not a property of the estimator's code; it is the data. A clipped plateau
+has a boundary whose shape is set by the ceiling, and that boundary is stable, so
+anything derived from it is reproducible, plausible and meaningless. It is also
+why the 450 and 550/650 numbers differ so sharply: at 450 nm the spot is far
+brighter and saturates over a larger radius, so its plateau occupies more of the
+1.5-6 px window.
+
+### 2. The core cannot be re-analysed from these captures
+
+At the shortest tier of each ladder the core is still clipped. Usable plane
+pixels inside r = 12 px after removing the ceiling and a 3 px guard, out of about
+113:
+
+| condition | shortest tier | usable plane pixels |
+| --- | --- | --- |
+| 450 nm | 2000 us | 9-11 |
+| 550 nm | 784 us | 3-15 |
+| pass-through | 224 us | 9-15 |
+
+No shorter tier exists in any plan, so this is a scope limit, not a processing
+choice. A core measurement needs a new ladder; none was authorised and none was
+taken.
+
+### 3. In the halo, nothing rotates
+
+The halo was measured instead, on the family of radii where the estimator was
+validated. The quantity is the azimuthal profile shift `s`, computed on a pixel
+set shared by the two blocks: `s = 0` means the structure is fixed to the phone
+and does not move when the phone turns; `s = +17.28` means it is fixed to the lab
+and turned with the mount. Measured over r = 16-60 px:
+
+| pair | mask | s (deg) | plane spread | correlation |
+| --- | --- | --- | --- | --- |
+| 450 floor (S1) | relative | +0.05 | 0.11 | 0.996 |
+| 450 floor (S2) | relative | -0.02 | 0.03 | 0.998 |
+| 450 across (a) | relative | +0.08 | 0.19 | 0.841 |
+| 450 across (b) | relative | +0.06 | 0.17 | 0.844 |
+| 550 across | relative | -0.13 | 0.83 | 0.913 |
+| pass-through across | relative | -0.11 | 0.81 | 0.888 |
+
+The absolute-threshold mask is not reported for 450 because the second block is
+38% dimmer and its faint halo falls under a fixed DN floor; the relative mask
+compares each block above a fixed fraction of its own 99.5th percentile, so the
+same physical region is compared in both. Where both masks are available they
+agree within 0.1 deg.
+
+Read against the prediction: a lab-fixed structure would give +17.28 deg; the
+largest measured value is 0.13 deg, about 1/130 of that. The answer is the same
+at 450 nm, at 550 nm, and in the pass-through, which has no grating in the path.
+This reproduces, on an independent analysis, the earlier re-shoot result (450 Gb
+-0.07/+0.05, B -0.01/+0.09 at r = 16-30 px).
+
+### 4. What the residual does contain
+
+The same blocks were decomposed as gain, translation, quadratic field, rotation.
+The fraction of change variance absorbed, and the median relative leftover:
+
+| pair | gain | + translation | + field | + rotation | leftover |
+| --- | --- | --- | --- | --- | --- |
+| 450 floor (S1) | 0.008 | 0.114 | 0.117 | 0.120 | 2.5% |
+| 450 floor (S2) | 0.017 | 0.057 | 0.061 | 0.063 | 1.8% |
+| 450 across (a) | 0.930 | 0.950 | 0.952 | 0.954 | 12.8% |
+| 450 across (b) | 0.938 | 0.955 | 0.956 | 0.958 | 13.2% |
+| 550 across | 0.550 | 0.570 | 0.575 | 0.575 | 12.4% |
+| pass-through across | 0.468 | 0.483 | 0.501 | 0.503 | 12.0% |
+
+Three things follow.
+
+* **A rigid rotation explains nothing.** Adding the rotation term moves R2 by
+  0.000-0.003, against a shift of 17 deg. If a 17 deg turn were present, that
+  term would be the best single descriptor of the change.
+* **The leftover is not localised.** No compact blob exceeds six times the
+  residual scatter in any across-angle pair; the only 6x feature anywhere is a
+  3.4x blemish in a same-angle floor pair. A multi-bounce ghost would be a
+  localised feature, and there is none.
+* **The same 12% is present with no grating in the path.** The pass-through has
+  the same leftover as the two diffractive conditions, and the same zero
+  azimuthal shift. It is the control that separates the apparatus from the
+  structure, and it says apparatus.
+
+The leftover is therefore a radially symmetric change of the profile, shared by
+all three conditions. Fitting it as a gain plus a radial scale gives 1.5% at both
+550 nm and the pass-through, but explains only 16% of it: the rings change
+contrast as well as radius. Focus, lamp spectrum and thermal drift over the 54
+minutes between blocks all fit that description and are not separated here.
+
+### 5. What this supersedes
+
+* **The band split is superseded.** "450 nm does not follow the mount, 550 and
+  650 nm do" was computed at r = 1.5-6 px, where the estimator returns neither
+  zero nor the injected angle. It is not evidence that 450 nm differs from 550 nm.
+* **The reason given for `unresolved` is superseded.** The verdict itself stands
+  - it was never a positive claim - but "the planes disagree" and "the 450 nm
+  null is not an artefact of the four-fold assumption" were arguments about
+  numbers that were not measuring a rotation.
+* **Nothing above is deleted.** The registered table, the criterion that changed
+  and the harmonic-phase section remain as written, so the sequence of reasoning
+  is auditable.
+
+### 6. What remains open
+
+* What the 12% radial change is. Three candidates are consistent with it and no
+  measurement here separates them.
+* Whether 450, 550 and 650 differ at all in the halo. All three now read zero
+  shift, which is a stronger statement than before and a weaker one than a slope
+  against roll: two angles cannot give a slope.
+* Anything about r < 12 px. The core needs a shorter exposure ladder.
+* The 650 nm condition was not re-shot. Only 450, 550 and the pass-through have
+  two-angle data after this date.
+
 ## Files
 
 * Session: `D:\datasets\axon20\udc_rotation_20261127_trial450\`
@@ -306,3 +446,14 @@ the first 650 nm P3 re-shoot with 50 GB free; the retry succeeded.
 * Figures in the session's `figures/`: `azimuthal_structure.png` and `spikes.png`.
   The first is the registered polar unroll at every ring; the second flat-fields,
   smooths and counts the peak directions, and is what showed that N is not 4.
+
+## Addendum files
+
+* Re-shoot session: `D:\datasets\axon20\udc_450_recheck_20261127\` (`S1_*`,
+  `S2_*` brackets, `tilt.jsonl`, `RECHECK_PLAN.json`, `driver.log`,
+  `change_analysis.json`).
+* Diagnostics, not committed as library code: `_remote_b2_ruler.py` (known
+  rotation on B2's own frames), `_remote_change_analysis.py` (residual
+  decomposition, azimuthal shift, radial fit, spectra), `_remote_core_probe.py`
+  (usable-pixel count). They live with the session's run notes, not in
+  `scripts/`, because they carry session paths and are one-use.
