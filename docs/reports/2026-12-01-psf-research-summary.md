@@ -14,12 +14,15 @@ The Axon 20 measurements support an ordered diffraction array, repeatable weaker
 | Component separation | 60 band/pose/parity groups retain weak classes beyond the strongest supercell; pose B consistently prefers a half-cell component | [Joint components](2026-12-01-grid-guided-components.md) |
 | Finer lattice and energy | Half-cell information survives a first-order shape control, but local aperture signals are background/overlap sensitive | [Finer-grid results](2026-12-01-finer-grid-result.md) |
 | Broad halo and ghosts | B/C550/600 retain positive broad remainders under tested subtraction choices; B500 is subtraction-sensitive. Known remote ghost cores are outside the analysis domain; A's overlapping ghost remains unresolved | [Halo results](2026-12-01-halo-result.md) |
+| Raw-domain decomposition | Broad wings and smooth background exchange substantial sampled signal with little repeat-prediction penalty. Half-cell integrals are conditional; block prediction fails where local peaks lack training support | [Raw halo components](2026-12-01-raw-halo-components.md) |
 
 The initial B-pose vectors at 550 nm are approximately `(4.76,6.52)` and `(-4.76,6.58)` acquired px. Their union with the half-cell class admits a finer near-rectangular candidate with vectors `(4.762,-0.028)` and `(0,6.548)` px. This is an image-coordinate hypothesis, not an absolute display pitch or recovered OLED layout.
 
 ## Current stopping point
 
 Work is focused on identifying and constraining the broad envelope before returning to half-cell energy assignment. Peak wings, unresolved overlap, source angular/spectral properties, ghost wings, calibration/processing and finite system response remain possible contributors. A residual is not automatically a defect in the physical PSF model. Do not absorb unmeasured source or pipeline effects into new optical parameters merely to reduce error.
+
+Raw-domain joint fits now provide conditional half-cell sample integrals, not admitted order energies. In the tested family, B550 is comparatively stable while B600 changes across exposure; broad-wing/background attribution and spatial extrapolation remain unresolved. See the raw-domain report for the negative checks and limits.
 
 T1 positions, T2 order energies and T3 full PSF remain separate and unaccepted. High-pass local coefficients are not integrated energies. No system B kernel has been admitted to reconstruction, no hardware redeployment follows this source publication, and no new acquisition was performed during this consolidation.
 
