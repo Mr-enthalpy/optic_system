@@ -1,0 +1,32 @@
+# System B PSF research status, 2026-12-01
+
+The Axon 20 measurements support an ordered diffraction array, repeatable weaker lattice classes, and a broad illumination-dependent envelope. They do not yet identify unique physical orders, a separately measured scattering halo, or accepted model kernels. A/B/C below are phone poses within system B; system A's LCD kernels remain the reconstruction protocol's inputs.
+
+## Evidence and report index
+
+| Work | Current finding | Owning report |
+|---|---|---|
+| Apparatus and modelling contract | Equivalent periodic complex transmission, cross terms retained; source, calibration, acquisition and system response all contribute to uncertainty | [Register](2026-11-30-apparatus-register.md), [contract](2026-11-30-psf-model-contract.md) |
+| B1 initial collapse | Negative result preserved | [B1 result](2026-11-30-b1-collapse-result.md) |
+| Three-pose acquisition | Native data, matched darks and C600 correction recorded; acquisition commit distinct from current software | [Acquisition](2026-12-01-ghost-series-acquisition.md), [retake](2026-12-01-c600-retake.md), [quantitative analysis](2026-12-01-three-pose-analysis.md) |
+| Stability | Same-band shape changes remain after recentering; cross-band residuals cannot be assigned solely to wavelength | [Follow-up](2026-12-01-three-pose-followup.md) |
+| Ordered geometry | Visual inspection, position periodicity and masked autocorrelation agree on a 2D array | [Lattice exploration](2026-12-01-lattice-exploration.md) |
+| Component separation | 60 band/pose/parity groups retain weak classes beyond the strongest supercell; pose B consistently prefers a half-cell component | [Joint components](2026-12-01-grid-guided-components.md) |
+| Finer lattice and energy | Half-cell information survives a first-order shape control, but local aperture signals are background/overlap sensitive | [Finer-grid results](2026-12-01-finer-grid-result.md) |
+| Broad halo and ghosts | B/C550/600 retain positive broad remainders under tested subtraction choices; B500 is subtraction-sensitive. Known remote ghost cores are outside the analysis domain; A's overlapping ghost remains unresolved | [Halo results](2026-12-01-halo-result.md) |
+
+The initial B-pose vectors at 550 nm are approximately `(4.76,6.52)` and `(-4.76,6.58)` acquired px. Their union with the half-cell class admits a finer near-rectangular candidate with vectors `(4.762,-0.028)` and `(0,6.548)` px. This is an image-coordinate hypothesis, not an absolute display pitch or recovered OLED layout.
+
+## Current stopping point
+
+Work is focused on identifying and constraining the broad envelope before returning to half-cell energy assignment. Peak wings, unresolved overlap, source angular/spectral properties, ghost wings, calibration/processing and finite system response remain possible contributors. A residual is not automatically a defect in the physical PSF model. Do not absorb unmeasured source or pipeline effects into new optical parameters merely to reduce error.
+
+T1 positions, T2 order energies and T3 full PSF remain separate and unaccepted. High-pass local coefficients are not integrated energies. No system B kernel has been admitted to reconstruction, no hardware redeployment follows this source publication, and no new acquisition was performed during this consolidation.
+
+## Reproducibility and storage
+
+Detailed reports retain the real acquisition versions, input hashes, script hashes, domains, masks, limitations and checks. Raw frames, environments and generated outputs remain outside Git. The later joint-component, finer-grid and halo outputs reside in the local private analysis directory; earlier reports separately document the batches copied to the acquisition host. Publishing these reports does not imply all private artifacts were uploaded or independently reproduced on another machine.
+
+The early [diffraction/ghost observation note](2026-11-30-diffraction-observations.md) is retained as historical exploration. Its fixed-background diagnostic must not replace the subsequent matched-dark analysis.
+
+The [source publication record](2026-12-01-source-publication.md) documents branch consolidation and the full no-hardware regression separately from scientific acceptance and historical acquisition versions.

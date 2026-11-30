@@ -8,7 +8,7 @@ This repository owns hardware control, calibration, raw observations, measured P
 
 ## Validated state
 
-The maintained development and default branch is `udc-main`. The historical `master` history is retained; new acquisition work belongs on `udc-main` or a feature branch based on it. As of 2026-11-30 the PSF-model work sits on `codex/udc-task-pipeline`, which is ahead of `udc-main` and not yet merged; the Meta Repository pin still points at `udc-main`.
+The maintained development and default branch is `udc-main`. The historical `master` history is retained; new acquisition work belongs on `udc-main` or a feature branch based on it. The 2026-12-01 consolidation brings the PSF research line into this maintained branch. The [current research summary](docs/reports/2026-12-01-psf-research-summary.md) indexes the geometry, component, energy and halo findings with their limits. The Meta Repository independently retains its earlier admission pin; publishing this branch does not advance that pin or redeploy acquisition software.
 
 On 2026-10-17 the laboratory completed real broadband camera calibration, LCD pupil scanning, per-band calibration and three fixed-display 450/550/650 nm PSF runs, with three 550 nm reference runs and matching blocked-light darks. The 384 illuminated and 96 dark frames were transferred with SHA-256 verification and processed offline into surveys, dense ROIs and basic response diagnostics. The configured optical system showed repeatable wavelength-dependent shapes; the independent display contribution and material/task information gain remain unestablished. See the [dated experimental acceptance report](docs/reports/2026-10-17-fixed-display-psf.md) for measured results, failure records and limits.
 

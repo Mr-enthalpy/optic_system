@@ -1,0 +1,9 @@
+# Source publication and regression, 2026-12-01
+
+The user requested consolidation, remote publication and branch/workspace cleanup. The existing `codex/udc-task-pipeline` line was 33 commits ahead of `udc-main` without divergence through halo report `ccbe270`. The consolidation adds a report index and publishes the earlier untracked morphology note with an explicit historical-method qualification. It brings the feature history into `udc-main` by fast-forward; it does not rewrite acquisition commits or force-push history.
+
+The source advance includes B2/recheck/alignment and ghost-series software as well as reports. Full local no-hardware regression on the member's `.venv/Scripts/python.exe -m pytest -q` completed with **533 passed, 3 skipped in 23.89 s**. Cache and temporary directories were redirected into ignored `outputs/cleanup_20261201`. The first sandbox attempt lacked the chosen temporary parent; the second encountered Windows temporary-directory access restrictions. A fresh temporary directory under normal execution permissions completed the suite without source/test changes. No hardware tests, new acquisitions or redeployments were performed.
+
+The Meta Repository retains both previous gitlinks. Restoring its member checkouts to those pins does not discard published research: the maintained branches and report links retain it. New optical source admission and the reconstruction D5.4/D6 advance remain separate validation decisions.
+
+Local branch cleanup is limited to fully merged, unoccupied redundant feature branches. The historical `master` line and the occupied legacy worktree are retained. That worktree contains a separate environment; it is not removed merely because its branch is merged. Raw measurements, derived analysis directories and private configuration are retained in place. Remote historical feature branches remain available as provenance.
