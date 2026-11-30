@@ -2,6 +2,8 @@
 
 状态：三姿态明场、收场暗场及光路恢复均已完成；离线分析进行中。本文中的 A、B、C 都是 **Axon 20 system B 的手机姿态**，不是 apparatus system A。执行依据为 [拍摄前计划](2026-11-30-ghost-series-plan.md)。日期使用 Asia/Shanghai；原始记录的 UTC 时间保留在数据中。
 
+后续补充：操作者确认光路未变并授权 [C600 独立重拍](2026-12-01-c600-retake.md)，已另采 42 帧，100/400 µs 各六帧核心均未截顶。原会话计数、状态及以下历史观测不变；补拍结束后单色仪保留 600 nm。
+
 本轮会话为 `ghost_series_20261130_A01`。实际采集运行库为 `e0290aaf44eae414c094ccdcdc8bc4cfa6d897a2`；外部顺序驱动来自 `018498928f87ad38fdd7be6248f15f88a0a5d902`，SHA-256 为 `fa88660288b9222f8bdb0b1415dd0f4336b1a62b3e27a717682b3126457ddeda`。没有把当前分支或 Meta pin 的版本视为新的硬件验证。
 
 50 µm 源端小孔、750 mm 布置、软件黑屏、ISO 100、3264×2448 RAW_SENSOR、shading off、high_quality tonemap 保持不变。单色曝光为 400、1600、6400、25600、102400、400000 µs；白光为 14、100、1600、25600 µs；正式每档六帧。`protocol.json` SHA-256 为 `ef82b5e618152ff732d5a3ebfd78ffcc6b3fcd77b30c993be8c8725e9578940d`。姿态间不重新选档。
