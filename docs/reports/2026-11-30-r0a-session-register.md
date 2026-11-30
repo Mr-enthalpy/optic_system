@@ -13,7 +13,7 @@ Keys refer to the local export remote_progress.json of progress.json, SHA-256 98
 | Exit pinhole diameter | 50 µm · geometry.pinhole_um |
 | Source distance | 750 mm · geometry.distance_mm |
 | Periodic structures in beam | 来源待核 |
-| Display state | 来源待核 |
+| Display state | Software black, brightness 1.0, vendor patch unverified · plan.json display_state (spot-checked capture identified below) |
 | Lens | 3.56 mm, f/2 · geometry.focal_mm, geometry.f_number |
 | Sensor | quad-CFA BGGR, 2×2 binned, 3264×2448 · geometry.sensor |
 | Settings and exposure tiers | 450, 500, 550, 600, 650 nm · accepted_bands[*].wavelength_nm; exact exposure lists in accepted_bands[*].tiers_us (µs), acquisition order in capture_order_us of the same entry |
@@ -22,24 +22,26 @@ Keys refer to the local export remote_progress.json of progress.json, SHA-256 98
 
 | Field | Value and capture key |
 |---|---|
-| Exit pinhole diameter | 来源待核 |
-| Source distance | 来源待核 |
+| Exit pinhole diameter | 50 µm · plan.json source_description |
+| Source distance | 750 mm · plan.json source_distance_mm |
 | Periodic structures in beam | 来源待核 |
-| Display state | 来源待核 |
+| Display state | Software black, brightness 1.0, vendor patch unverified · plan.json display_state (spot-checked capture identified below) |
 | Lens | 来源待核 |
-| Sensor | 来源待核 |
-| Settings and exposure tiers | 来源待核 |
+| Sensor | Quad-CFA, 2×2 binned, RAW_SENSOR · plan.json source_description and raw_format |
+| Settings and exposure tiers | Spot-checked 450 nm, 2000/8000/32000/128000/400000 µs · plan.json illumination.wavelength_label_nm and batches[*].exposure_us. Other brackets 来源待核 |
 
 ## Two-angle recheck · udc_450_recheck_20261127
 
 | Field | Value and capture key |
 |---|---|
-| Exit pinhole diameter | 来源待核 |
-| Source distance | 来源待核 |
+| Exit pinhole diameter | 50 µm · plan.json source_description |
+| Source distance | 750 mm · plan.json source_distance_mm |
 | Periodic structures in beam | 来源待核 |
-| Display state | 来源待核 |
+| Display state | Software black, brightness 1.0, vendor patch unverified · plan.json display_state (spot-checked capture identified below) |
 | Lens | 来源待核 |
-| Sensor | 来源待核 |
-| Settings and exposure tiers | 来源待核 |
+| Sensor | Quad-CFA, 2×2 binned, RAW_SENSOR · plan.json source_description and raw_format |
+| Settings and exposure tiers | Spot-checked 450 nm, 2000/8000/32000/128000/400000 µs · plan.json illumination.wavelength_label_nm and batches[*].exposure_us. Other brackets 来源待核 |
 
 The local derived change_analysis.json records tiers_us.core and tiers_us.halo for 450, 550 and passthru. These selected analysis exposures do not establish the full capture ladder. Complete these cells from native per-bracket records when accessible.
+
+Native plan spot checks on the acquisition host used captures/band_450nm_try0/plan.json, captures/P1_450nm/plan.json and captures/S1_450nm_a/plan.json respectively. Plan fields describe the recorded arrangement. B1 exposure matching in the collapse uses native frame result readbacks.
