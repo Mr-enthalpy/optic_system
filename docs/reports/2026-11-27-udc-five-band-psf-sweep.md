@@ -1,10 +1,20 @@
 # 2026-11-27 UDC five-band measured-PSF sweep (B1)
 
 Status: **hardware capture executed and accepted. Five narrow bands of the
-LCD-camera prototype's PSF were measured under one fixed display state, and all
-five passed the hard criteria.** This is development evidence for the laboratory
-prototype. It is not a phone-UDC measurement, not a spectral-purity or
-radiometric calibration, and not a reconstruction result.
+phone's PSF were measured under one fixed display state, and all five passed the
+hard criteria.** This is development evidence from the phone's own under-display
+path with a laboratory point source. It is not a scene-level UDC imaging
+measurement, not a spectral-purity or radiometric calibration, and not a
+reconstruction result.
+
+> **Identity corrected 2026-11-30.** This line previously read "the LCD-camera
+> prototype's PSF". The geometry table below has always described the Axon 20
+> front camera through the phone's own display; the LCD belonged to the earlier
+> apparatus, which stopped producing new PSF evidence on 2026-11-25. The "not a
+> phone-UDC measurement" clause is kept in its narrow, still-correct sense: this
+> is a point-source characterisation, not an end-to-end UDC image measurement.
+> See `2026-11-30-apparatus-register.md`. The measurement, the ladders, the
+> criteria and every number in this report are unchanged.
 
 ## Question
 
@@ -200,8 +210,9 @@ ones tabulated above for 450 and 650 nm.
   plane at both ends of the range, so removing it would widen the 306x, not
   narrow it.
 - **No spectral-purity claim.** The monochromator bandwidth, stray light and the
-  LCD stack's own scattering are not characterised here; a "450 nm" band is the
-  instrument's 450 nm setting.
+  display stack's own scattering are not characterised here; a "450 nm" band is
+  the instrument's 450 nm setting. (Corrected 2026-11-30: this line said "LCD
+  stack"; the display in this path is the phone's own, not the LCD prototype's.)
 - **No radiometric claim.** All numbers are DN of the RAW pipeline at one ISO and
   one shading state; no absolute spectral response, no flat-field, no
   per-band exposure normalisation across bands.

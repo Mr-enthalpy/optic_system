@@ -1,5 +1,11 @@
 # First fixed-display multi-wavelength PSF measurement
 
+> **Apparatus: system A, the LCD near-pupil prototype.** Since 2026-11-25 the
+> accepted acquisition line for new PSF evidence is system B, the Axon 20's own
+> under-display camera. Nothing in this report transfers to B: not the pitch, not
+> the pupil mask, not the display mapping. Registered in
+> `2026-11-30-apparatus-register.md`.
+
 Date: 2026-10-17, Asia/Shanghai. The UDC-like laboratory apparatus completed a real calibration, capture, verified delivery and offline-analysis cycle. This report records initial measurement acceptance, not commercial-phone UDC validation or material/task sensing success. Raw measurements, Profiles, private configuration, run plans and generated figures remain in the retained experiment record outside Git; this is the curated summary.
 
 ## Source and environment

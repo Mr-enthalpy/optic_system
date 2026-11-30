@@ -265,7 +265,9 @@ Not established:
   this estimator measured, not about the whole PSF.
 * Any universality. One holder, one pinhole geometry, one display state.
 * That the pattern is "the PSF" in isolation. It is the azimuthal structure of
-  the measured spot, whatever mixture of pinhole, LCD grid and lens produced it.
+  the measured spot, whatever mixture of pinhole, display layer and lens produced
+  it. (Corrected 2026-11-30: this line said "LCD grid". The session ran on the
+  phone, which has no LCD in the path; see the apparatus register.)
 * That a single N describes the spot. k=2 dominates the spectrum, k=3 and k=4 are
   comparable, and the joint phase fit is only as rigid as those orders agree -
   which they do not, at 8-26 deg rms.
@@ -373,9 +375,10 @@ agree within 0.1 deg.
 
 Read against the prediction: a lab-fixed structure would give +17.28 deg; the
 largest measured value is 0.13 deg, about 1/130 of that. The answer is the same
-at 450 nm, at 550 nm, and in the pass-through, which has no grating in the path.
-This reproduces, on an independent analysis, the earlier re-shoot result (450 Gb
--0.07/+0.05, B -0.01/+0.09 at r = 16-30 px).
+at 450 nm, at 550 nm, and in the broadband pass-through, which changes the
+wavelength selection but not the structure in the path. This reproduces, on an
+independent analysis, the earlier re-shoot result (450 Gb -0.07/+0.05, B
+-0.01/+0.09 at r = 16-30 px).
 
 ### 4. What the residual does contain
 
@@ -400,10 +403,12 @@ Three things follow.
   residual scatter in any across-angle pair; the only 6x feature anywhere is a
   3.4x blemish in a same-angle floor pair. A multi-bounce ghost would be a
   localised feature, and there is none.
-* **The same 12% is present with no grating in the path.** The pass-through has
-  the same leftover as the two diffractive conditions, and the same zero
-  azimuthal shift. It is the control that separates the apparatus from the
-  structure, and it says apparatus.
+* **The same 12% is present with broadband light.** The pass-through has the
+  same leftover as the two monochromatic conditions, and the same zero azimuthal
+  shift. Since the pass-through removes the monochromator's wavelength selection
+  rather than the diffracting structure, this bounds the effect as **not tied to
+  the source spectrum**. It does not separate structure from apparatus; the
+  display is in the path in all three captures.
 
 The leftover is therefore a radially symmetric change of the profile, shared by
 all three conditions. Fitting it as a gain plus a radial scale gives 1.5% at both
@@ -434,6 +439,31 @@ minutes between blocks all fit that description and are not separated here.
 * Anything about r < 12 px. The core needs a shorter exposure ladder.
 * The 650 nm condition was not re-shot. Only 450, 550 and the pass-through have
   two-angle data after this date.
+
+### 7. Correction made on 2026-11-30: what the pass-through actually is
+
+Three sentences above were written while the words of two different apparatus
+were being used interchangeably. Corrected in place, and recorded here so the
+change is auditable.
+
+* **"pass-through" is a monochromator state, not an empty light path.** On this
+  rig it is `TLS set_pass_through()`: the monochromator is driven to zero order
+  and passes broadband white. It was captured as a zero-order geometry anchor.
+  What it removes is the wavelength selection. What it does not remove is the
+  phone's display layer, which is in the path in every condition including this
+  one.
+* **Therefore it is not the structural control the sentence claimed.** "The same
+  12% with no grating in the path" is not available. The weaker statement that
+  the data does support is that the 12% is present at 450 nm, at 550 nm **and
+  with broadband light**, so it is not tied to the source spectrum. It remains
+  real, replicated, radial and not a rotation.
+* **The azimuthal null is unaffected**, and in one respect reads better than
+  before: the same zero shift at 450, 550 and broadband white is evidence that
+  the azimuthal structure belongs to the display, not to the source. That was
+  the open question, and this is the direction the correction moves it.
+
+The apparatus itself is registered in `2026-11-30-apparatus-register.md`; no
+measurement, ladder, mask or criterion above was changed.
 
 ## Files
 

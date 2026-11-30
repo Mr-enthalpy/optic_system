@@ -1,4 +1,10 @@
-# Fixed-display PSF dataset: 450–650 nm at 10 nm sampling
+# Fixed-display PSF dataset: 450-650 nm at 10 nm sampling
+
+> **Apparatus: system A, the LCD near-pupil prototype.** This is the source of the
+> frozen 21-band `reconstruction` protocol. Since 2026-11-25 new PSF evidence
+> comes from system B, the Axon 20's own under-display camera, whose parameters
+> are different and not interchangeable with these. Registered in
+> `2026-11-30-apparatus-register.md`.
 
 Measurement session: 2026-10-18 to 2026-10-19, Asia/Shanghai. Experiment ID: `spectral21_20261018_reset01`.
 

@@ -1,0 +1,133 @@
+# 2026-11-30 PSF model contract for system B
+
+Status: **design contract only. No model was implemented, no parameter was
+fitted, no result exists.** This document exists so the next session starts from
+an agreed physical form and a frozen set of acceptance criteria instead of
+re-deriving them. Any number marked *proposed* is not accepted until it is
+written into R0c and committed before the fit runs.
+
+Applies to **system B only** (Axon 20 front camera through the phone's own
+display, 50 um pinhole at 750 mm, f = 3.56 mm, f/2). System A's LCD pitch, pupil
+mask and display mapping are not inputs here; see the apparatus register.
+
+## 1. What replaces "calibrate and use a measured PSF"
+
+The measured PSF is no longer the object to be estimated. It becomes the
+**validation set** for a model whose parameters each have a physical meaning.
+The model must be able to produce `H(r; lambda)` for a band that was never
+measured, and to fail visibly when the physical account is wrong.
+
+Structure at one band, complex amplitude, cross terms kept:
+
+```
+H_lambda(r) = | FT{ W(r) [ t_p(r; lambda) + dt(r; lambda) ] }(r / (lambda f)) |^2
+              * S(r)                                        (system response)
+```
+
+with `t_p` the equivalent periodic transmission of the display stack, `dt` the
+non-periodic remainder (window, non-uniformity, scattering), `W` the illuminated
+region, `S` the lens/sensor/bandwidth response. Intensity addition of orders is
+**not** assumed; it is derived only where orders do not overlap or where the
+average over the band makes the cross terms drop.
+
+Reduced form, usable only under that condition:
+
+```
+H_lambda = T(lambda) [ sum_mn eta_mn(lambda) B_lambda(r - lambda D n) + rho(lambda) R_lambda(r) ]
+           sum eta_mn + rho = 1
+```
+
+## 2. Three layers and what each pins
+
+| Layer | Physical content | Pins | Does not pin |
+| --- | --- | --- | --- |
+| Geometry | period vector `D`, lattice orientation, order indices `n` | order **positions** vs lambda | absolute period without a scale breaker |
+| Energy | equivalent cell transmittance: area fractions `A_j`, subpixel phase `phi_j` | order **energies** `eta_mn` and their lambda dependence | the real OLED layout, material identity |
+| System | aperture, defocus, aberration, band width, scattering | peak **shape**, halo `R_lambda`, `rho(lambda)` | which mechanism makes the halo |
+
+## 3. Parameter table and identifiability
+
+Identifiability is a property of the data, not of the model. Current status:
+
+| Parameter | Meaning | Status | How it is pinned |
+| --- | --- | --- | --- |
+| `D` (period vector) | lattice spacing and orientation | **ratio-level only** | joint fit across bands: `min sum w ||r_kj - r_0k - lambda_k D n_j||^2`, shared integer `n_j`; 2D autocorrelation only as initialiser |
+| absolute `D` | period in metres | **not identifiable** | needs one scale breaker: in-frame LCD ruler, incidence-angle calibration, or a micrograph |
+| orientation | lattice roll relative to the sensor | identifiable | order geometry; already independently bounded by the B2 azimuthal null |
+| `A_j`, `phi_j` | cell content | **partially** | only through the equivalent structure factor `c_mn(lambda) = sum_j A_j F_j(m,n) exp(-i G_mn . r_j)`; single-band intensity cannot give absolute `phi_j` |
+| `eta_mn(lambda)` | order energies | measurable, relative | direct from measured peak integrals after the declared background model |
+| `T(lambda)` | total spectral throughput | **relative only** | no independent flux reference exists; normalising the PSF away would destroy it, so it is kept as an explicit output |
+| `rho(lambda)`, `R_lambda` | halo fraction and shape | measurable, relative | residual after orders are removed, over a declared domain |
+| aberration / defocus | peak shape | **degenerate** | with source angular size and with the display's own defocus; needs the pinhole scan to separate |
+
+## 4. Three validation tiers, registered separately
+
+No tier may be inferred from another. A model that gets peak positions right and
+energies wrong is reported as exactly that.
+
+| Tier | Quantity | Compared against | Failure means |
+| --- | --- | --- | --- |
+| T1 positions | predicted vs measured order centroids, per band, in px | measured peaks, per band | geometry layer wrong: period, orientation or order indexing |
+| T2 energies | relative `eta_mn` per band | measured peak integrals | energy layer wrong: cell content or band weighting |
+| T3 full PSF | normalised profile residual over a declared radial domain | measured profile | system layer or an omitted component |
+
+Proposed acceptance values, **to be frozen before the fit**: T1 residual <= 0.3
+px with no monotonic trend against lambda; T2 within the measured integration
+uncertainty per order; T3 a stated fraction of the measured variance explained
+over a pre-declared domain, plus no isolated residual above a stated multiple of
+the local scatter. Justify or replace each number in R0c.
+
+## 5. The one test to run first
+
+Before any parameter fit, the normalised-coordinate collapse:
+
+```
+H~_lambda(u) = s_lambda^2 H_lambda(s_lambda u),   s_lambda = lambda / lambda_0
+```
+
+If the measured profiles collapse onto one curve under this scaling, the model
+needs no per-band component beyond `lambda` itself. If they do not, the
+residual field, not the raw PSF, is what the model must explain, and its
+singular-value count bounds how many extra degrees of freedom are justified.
+Every radial window is `u = r / lambda`; the fixed `r = 16-60 px` window is
+superseded.
+
+## 6. Data the model will consume
+
+| Source | Status | Role |
+| --- | --- | --- |
+| B1 five bands, 450-650 nm | measured 2026-11-27 | first fit and T1/T2 check |
+| B2 + re-shoot two angles | measured 2026-11-27 | orientation and azimuthal constraint only |
+| 21-band zig-zag campaign, core ladder 50/100/200/500 us | **not run** | T3, hold-out bands 500 and 600 nm |
+| pinhole 50/100/200 um at 550 nm | **not run, needs hardware change** | separates source size from halo mechanism |
+
+Campaign rules if it is run: bands in zig-zag order (450, 650, 460, 640, ...)
+with a 550 nm anchor every ~5 bands, so drift cannot masquerade as a lambda
+trend; TLS FWHM logged per band; analysis in the Bayer domain, never demosaiced
+RGB.
+
+## 7. Where the code lives
+
+* The model, its fitting and its validation belong to `optic_system`: it is a
+  physical characterisation of one apparatus, and it must be testable against
+  raw measurements without importing `reconstruction`.
+* `reconstruction` receives exported kernels only through an explicit admission
+  step that records the model version, the parameter set and the validation tier
+  results. It must not be wired in as a side effect of the modelling work.
+* The frozen 21-band protocol still consumes system A kernels. Replacing them is
+  a protocol change with its own commit and its own record.
+
+## 8. Non-claims this work will not make
+
+* It will not recover the Axon 20's OLED layout, material area fractions, true
+  scattering rate, or absolute pitch, unless a scale breaker is actually
+  executed.
+* It will not claim all phase is unidentifiable. The correct statement is that
+  absolute subpixel phase is not identifiable from single-band intensity in this
+  geometry, while relative phase can be weakly identified with multi-band data
+  and a structure prior — and must then be reported as an interval.
+* A halo whose width scales with lambda is not evidence of scattering, because
+  every length in the system scales with lambda. Only the pinhole scan is
+  single-variable.
+* No low-cost hyperspectral camera, no universal spectral super-resolution, no
+  claim that system A's results transfer to B or the reverse.

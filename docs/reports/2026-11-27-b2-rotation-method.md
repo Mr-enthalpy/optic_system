@@ -224,11 +224,13 @@ Validation of the three instruments, on synthetic patches with a known answer:
   out, but it also shrinks the usable area: under a fixed DN floor the dimmer
   450 halo survives only to about r = 26 px.
 * **A shared ~12% radial change remains** after gain, translation, field and
-  rotation, in all three conditions including the one with no grating. It is not
-  a rotation (adding the rotation term changes R2 by 0.000-0.003) and not a pure
-  radial scale (1.5% scale explains 16% of it). Focus, lamp spectrum and thermal
-  drift over the 54 minutes between blocks are all consistent with it and are not
-  separated here.
+  rotation, in all three conditions, the broadband pass-through included. It is
+  not a rotation (adding the rotation term changes R2 by 0.000-0.003) and not a
+  pure radial scale (1.5% scale explains 16% of it). Focus, lamp spectrum and
+  thermal drift over the 54 minutes between blocks are all consistent with it and
+  are not separated here. (2026-11-30: the pass-through removes the
+  monochromator's wavelength selection, not the display in the light path; see
+  `2026-11-30-apparatus-register.md`.)
 * **The azimuthal comparison needs a relative mask** for 450 nm, because the
   dimmer block's faint halo falls below a fixed threshold. Both the absolute and
   the relative masks are reported; they agree where both are available.

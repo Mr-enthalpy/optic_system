@@ -1,14 +1,14 @@
 # optic_system
 
-`optic_system` is the acquisition and calibration platform for an LCD-camera laboratory prototype and a separately authorized real under-display-camera (UDC) experiment using Android Camera2 RAW.
+`optic_system` is the acquisition and calibration platform for two apparatus: **system A**, the LCD near-pupil laboratory prototype, and **system B**, the Axon 20's own under-display camera reached through the separately authorized Camera2 RAW experiment. They are registered field by field in [docs/reports/2026-11-30-apparatus-register.md](docs/reports/2026-11-30-apparatus-register.md). A produced the 2026-10 measured kernels and stopped producing new PSF evidence on 2026-11-25; B is the admitted line for new evidence.
 
-The scientific question is whether display-induced diffraction contains reproducible wavelength-dependent information. The LCD prototype and real phone have different optical paths, sampling, processing and calibration needs; evidence is not transferred between them. Hardware smoke tests do not establish a sensing mechanism or spectral/material benefit.
+The scientific question is whether display-induced diffraction contains reproducible wavelength-dependent information. The LCD prototype and real phone have different optical paths, sampling, processing and calibration needs; evidence is not transferred between them, and the words `gate`, `pass-through` and `P1/P2/P3` mean different things on the two rigs. Hardware smoke tests do not establish a sensing mechanism or spectral/material benefit.
 
 This repository owns hardware control, calibration, raw observations, measured PSFs and basic optical diagnostics. It does not implement mask optimization, forward surrogate training, classification or reconstruction training. Complete spectral recovery is not a required output here. First experiments measure wavelength-dependent response at a fixed display state; dynamic display coding is a separate subsequent experimental variable.
 
 ## Validated state
 
-The maintained development and default branch is `udc-main`. The historical `master` history is retained; new acquisition work belongs on `udc-main` or a feature branch based on it.
+The maintained development and default branch is `udc-main`. The historical `master` history is retained; new acquisition work belongs on `udc-main` or a feature branch based on it. As of 2026-11-30 the PSF-model work sits on `codex/udc-task-pipeline`, which is ahead of `udc-main` and not yet merged; the Meta Repository pin still points at `udc-main`.
 
 On 2026-10-17 the laboratory completed real broadband camera calibration, LCD pupil scanning, per-band calibration and three fixed-display 450/550/650 nm PSF runs, with three 550 nm reference runs and matching blocked-light darks. The 384 illuminated and 96 dark frames were transferred with SHA-256 verification and processed offline into surveys, dense ROIs and basic response diagnostics. The configured optical system showed repeatable wavelength-dependent shapes; the independent display contribution and material/task information gain remain unestablished. See the [dated experimental acceptance report](docs/reports/2026-10-17-fixed-display-psf.md) for measured results, failure records and limits.
 
