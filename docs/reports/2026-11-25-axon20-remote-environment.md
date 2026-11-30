@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 实验机最小开发环境部署（2026-11-25）
 
 用户将手机移至既有 Windows 实验机后，明确要求部署必要开发环境。本次为手机 RAW 工具建立独立源码和 Python 环境，准备 ADB、数据目录、使用入口并执行无硬件验证。此为软件部署记录，不是新的照明/PSF 采集或科学验收。

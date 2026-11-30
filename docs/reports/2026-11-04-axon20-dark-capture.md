@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 外部遮挡暗场采集（2026-11-04）
 
 用户确认“已经遮挡”后，使用普通 Camera2 前摄 RAW_SENSOR 接口采集三个曝光档位，每档 10 帧；30 帧及 30 个 DNG 均完整保存、导出并通过离线核验。此为研究人员确认外部遮挡的暗场批次，不等同于经独立检验的完全无光环境或传感器暗电流标定。

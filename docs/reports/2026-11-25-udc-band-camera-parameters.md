@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # 真实 UDC 的 400–700 nm 逐波段曝光选择（2026-11-25）
 
 本报告记录用户授权的逐波段相机参数实拍。它承接[新管线暗场验收](2026-11-25-udc-pipeline-dark-acceptance.md)，使用已有 Camera2 RAW Probe 和新宿主任务取得观测；实际结果、完成语义及文件复核见下文。这是当前光路的曝光工程参数，不是辐射响应、光谱纯度或波长机制的验收。

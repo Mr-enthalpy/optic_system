@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # First fixed-display multi-wavelength PSF measurement
 
 > **Apparatus: system A, the LCD near-pupil prototype.** Since 2026-11-25 the

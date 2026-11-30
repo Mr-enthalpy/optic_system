@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 主衍射与鬼影重拍工作计划
 
 版本为拍摄前计划。起始姿态 A 已由实验员就位。源端 50 µm 出口小孔、750 mm 布置、软件黑屏、ISO 100、全帧 RAW_SENSOR、shading off 和 high_quality tonemap 贯穿全轮。姿态 B、C 只在上一个姿态采完并核查后调整。无绝对入射角要求。

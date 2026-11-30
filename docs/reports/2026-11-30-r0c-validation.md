@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # R0c · Preregistered decisions for system B
 
 Registered before the collapse or any fit. These operational thresholds apply to this campaign. Record unavailable tiers as unevaluable. Any subsequent revision requires a separately labelled analysis.

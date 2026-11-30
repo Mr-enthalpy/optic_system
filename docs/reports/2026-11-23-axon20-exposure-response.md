@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 白面照明曝光响应诊断（2026-11-23）
 
 接续[外部遮挡暗场](2026-11-04-axon20-dark-capture.md)和[公开 RAW 接口真机验证](2026-11-04-axon20-live-raw-validation.md)。本次新增 9 帧曝光预检、40 帧白面照明及 30 帧新暗场，共 **79 帧 RAW_SENSOR 和 79 个 DNG**，均已导出到电脑。正式 70 帧通过原始 plane 完整性、来源、布局、唯一时间戳和请求回读检查。

@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 免 Root RAW 真机验证（2026-11-04）
 
 后续观测：[外部遮挡暗场报告](2026-11-04-axon20-dark-capture.md) 记录另采的 30 帧及其限制。本文保留接口验证时的批次和验收状态。

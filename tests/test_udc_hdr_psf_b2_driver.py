@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
-SCRIPTS = HERE.parent / "scripts" / "udc_hdr_psf"
+SCRIPTS = HERE.parent / "experiments" / "udc_hdr_psf"
 sys.path.insert(0, str(SCRIPTS))
 import drive_b2 as b2  # noqa: E402
 

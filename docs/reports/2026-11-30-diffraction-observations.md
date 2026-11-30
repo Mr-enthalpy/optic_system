@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # System B diffraction geometry and ghost observation
 
 Historical exploratory note from 2026-11-30, retained on 2026-12-01. The fixed 64 DN subtraction and selected peak examples below are early morphology diagnostics, not the later matched-dark quantitative protocol. Subsequent evidence and current limits are indexed in [the 2026-12-01 research summary](2026-12-01-psf-research-summary.md). No new analysis or retrospective validation is claimed by publishing this note.

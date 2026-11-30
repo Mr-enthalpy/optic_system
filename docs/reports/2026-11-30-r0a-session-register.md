@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # R0a · System B session register
 
 Operator confirmation, 2026-11-30. The current beam runs from the monochromator exit to the phone. The phone display is the single registered periodic optical structure. The 50 µm exit pinhole fully masks the slit. Available exit pinholes are 20, 50 and 100 µm. Only the exit insert is exchanged. Remount repeatability has no measured bound. Linewidth remains unmeasured and no output power curve is available. Measuring power needs a separate optical arrangement. Any 550 nm pinhole scan needs separate authorization. The prototype apparatus has no role in this model.

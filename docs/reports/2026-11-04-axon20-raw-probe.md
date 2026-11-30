@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 免 Root RAW 验证：软件交付与实机验收状态
 
 后续状态：手机连接后的实际数据与限制见 [真机验证报告](2026-11-04-axon20-live-raw-validation.md)。本文保留最初软件交付时的验证记录。

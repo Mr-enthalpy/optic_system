@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SCRIPTS = HERE.parent / "scripts" / "udc_hdr_psf"
+SCRIPTS = HERE.parent / "experiments" / "udc_hdr_psf"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(HERE.parent))  # the repository, for tasks.measurement.hdr
 import psf_analysis as pa  # noqa: E402

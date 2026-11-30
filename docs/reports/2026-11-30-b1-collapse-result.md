@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # B1 five-setting halo collapse
 
 The wavelength-only shape collapse fails on the jointly observable halo in all four CFA planes. The largest within-plane count is two detectable residual directions. Neither the masks nor the spectra establish the number of physical mechanisms.

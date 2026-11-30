@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # LCD / 真实 UDC 任务管线重设与验证（2026-11-25）
 
 后续观测：[新版管线首次暗场实拍](2026-11-25-udc-pipeline-dark-acceptance.md)新增了实际成功路径验收；本文保留重构交付时的软件检查范围，不将后续实拍追溯为当时已完成。

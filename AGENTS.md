@@ -4,6 +4,12 @@ This repository owns independent acquisition and calibration for two apparatus t
 
 ## Ownership
 
+## Default-path boundary
+
+Most work preceding the 2026-12-01 current work is exploratory. Keep historical campaign drivers and probes in `experiments/`, dated evidence in `docs/reports/`, and private analysis assets in ignored storage. None are automatically imported, recommended or promoted into the current workflow. Preserve narrow existing admissions and negative evidence. Today's work also needs explicit validation; chronology is not acceptance. The README owns the minimal current entry path, and historical paths in reports refer to their acquisition commits.
+
+## Implementation ownership
+
 Own hardware control, calibration, raw observations, full-frame survey measurements, sensor-center estimation, dense measured ROI PSFs, basic optical diagnostics, and the physical per-band PSF model of system B — an equivalent periodic complex transmission, a Fraunhofer forward model, and its fitting and validation against raw measurements, all testable without importing `reconstruction`. That model is an optical forward model of one apparatus, not a learned surrogate of a reconstruction operator; kernels reach `reconstruction` only through an explicit admission step that records model version, parameters and validation-tier results.
 
 Do not implement training, forward surrogates for reconstruction, classifiers, reconstruction models, mask optimization or complete spectral-cube reconstruction here. Wavelength dependence is measured under a fixed display state before any model is fitted to it. Dynamic display coding requires a separate experimental request. The user authorized the real-UDC task branch on 2026-11-25: `tasks/udc/` uses the existing Camera2 probe, while `tasks/measurement/` owns actually shared array operations. Do not invent LCD masks/pupil profiles, full-sensor geometry or gain-dB equivalents for phone data. Do not introduce peak identity/cluster/support-promotion PSF architectures, generic artifact registries/catalogs/bundles/provenance graphs/digest frameworks, speculative cross-repository APIs, plugins or general experiment schedulers without a concrete requested consumer. Prefer thin functions and explicit dataclasses; remove unused code and references instead of retaining deprecated/future placeholders.

@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Axon 20 前摄 RAW 溯源审计：该流是否绕过 ISP（2026-11-26）
 
 用户提出的问题是：参考数据集（Feng 等，DISCNet）声称其数据"未经内置 ISP 处理"，那么我们近期用于 UDC 实验的 Axon 20 前摄 RAW 流是不是同样绕过了 ISP，之前基于它的结论是否需要修正。

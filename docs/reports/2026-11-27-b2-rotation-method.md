@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # 2026-11-27 B2 rotation session: method and pre-capture validation
 
 Status: **pre-capture design record, kept in its original form.** It was written

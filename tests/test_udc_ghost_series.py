@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from scripts.udc_hdr_psf import drive_ghost_series as driver
+from experiments.udc_hdr_psf import drive_ghost_series as driver
 
 
 def test_manual_stages_resume_and_exposure_matching(tmp_path, monkeypatch):

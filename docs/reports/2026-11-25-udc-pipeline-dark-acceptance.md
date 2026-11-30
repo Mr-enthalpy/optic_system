@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # 新 UDC 管线首次暗场实拍验收（2026-11-25）
 
 用户明确要求使用新管线在实验机实拍，并在本次执行前重新确认“已完全遮挡，可以拍暗场”。随后执行 ISO100、10/40/100 ms 各 10 帧的预定序列，取得 **30 帧 RAW_SENSOR 和 30 个 DNG**。新版任务的 capture -> selected-run export -> decode 成功路径已实际完成；原始数据、解码和终态记录通过独立复核。

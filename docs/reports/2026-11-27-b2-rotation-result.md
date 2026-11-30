@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # 2026-11-27 B2 rotation session: result
 
 Companion to `2026-11-27-b2-rotation-method.md`, which holds the question, the

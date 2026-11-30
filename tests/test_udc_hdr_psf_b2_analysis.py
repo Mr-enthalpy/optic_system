@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SCRIPTS = HERE.parent / "scripts" / "udc_hdr_psf"
+SCRIPTS = HERE.parent / "experiments" / "udc_hdr_psf"
 sys.path.insert(0, str(SCRIPTS))
 import analyse_b2 as ab  # noqa: E402
 import analyse_b2_phase as ap  # noqa: E402

@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # 2026-11-27 UDC five-band measured-PSF sweep (B1)
 
 Status: **hardware capture executed and accepted. Five narrow bands of the

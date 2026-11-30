@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # Fixed-display PSF dataset: 450-650 nm at 10 nm sampling
 
 > **Apparatus: system A, the LCD near-pupil prototype.** This is the source of the

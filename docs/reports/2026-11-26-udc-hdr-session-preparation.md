@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # 2026-11-26 UDC HDR session preparation
 
 Status: **preparation and software validation only. No hardware capture was executed.** The operator deferred the physical session, so this record must not be read as acquisition evidence or as a PSF measurement.

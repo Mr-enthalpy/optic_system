@@ -1,3 +1,5 @@
+> Historical evidence / exploration, outside the current default workflow. Preserve dated observations and negative results; this is not a current operating recipe or blanket scientific acceptance. See [report navigation](README.md).
+
 # UDC 原始观测裁剪与单位总和 PSF（2026-11-25）
 
 用户要求核对前图是否来自 RAW，并按既有管线裁剪、归一化。前图确实来自[逐波段参数实拍](2026-11-25-udc-band-camera-parameters.md)的原生 RAW：每档三帧算术平均后显示 128×128 局部，未扣背景、归一化或去马赛克；它不是已归一化的 PSF。本项在已有 31 档确认观测上执行离线分析，没有拍新帧、控制 TLS/相机或改变实际采集版本。
