@@ -1,5 +1,7 @@
 # System B PSF research status, 2026-12-01
 
+For a component-based synthesis, read the [PSF component stage report](2026-12-01-psf-component-stage-report.md): established primary structures, supported secondary features, unresolved contributions, and research questions. The index below retains the detailed evidence trail.
+
 The Axon 20 measurements support an ordered diffraction array, repeatable weaker lattice classes, and a broad illumination-dependent envelope. They do not yet identify unique physical orders, a separately measured scattering halo, or accepted model kernels. A/B/C below are phone poses within system B; system A's LCD kernels remain the reconstruction protocol's inputs.
 
 ## Evidence and report index
