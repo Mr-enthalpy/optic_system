@@ -14,7 +14,7 @@ the same thing on the two rigs.
 | | **A. LCD near-pupil prototype** | **B. Axon 20 under-display camera** |
 | --- | --- | --- |
 | New results from | 2026-10-17 | 2026-11-25 (migration); first PSF evidence 2026-11-27 |
-| Source | xenon lamp + Zolix Omni-lambda monochromator, fixed point target | same monochromator, 50 um pinhole, 750 mm from the phone |
+| Source | xenon lamp + Zolix Omni-lambda monochromator, fixed point target | same monochromator, 50 um pinhole, approximately 750 mm folded optical path to the phone; see 2026-12-01 clarification below |
 | Diffracting element | **external monochrome LCD**, physical 2560 x 1620, logical 2560 x 540 x 3 | **the phone's own display layer**, in the path whether we want it or not |
 | Detector | PointGrey / FlyCapture2, RAW8 BayerGB 2048 x 2448 | Axon 20 front (under-display) camera, `RAW_SENSOR` 3264 x 2448, quad-CFA BGGR, 2 x 2 binned, ISO 100 |
 | Display state | the LCD *is* the object | full-screen software black overlay, shading off, tonemap `high_quality` |
@@ -23,6 +23,14 @@ the same thing on the two rigs.
 
 **B contains no LCD.** Its periodic structure is the one structure we have no
 layout for. That is the same position DISCNet described for this phone.
+
+### 2026-12-01 operator clarification: powered folded source path
+
+The operator identifies an LBTEK **MPM10101-90-AG off-axis parabolic mirror**, mounted using the **MPSM1TA adapter**, and a **PS05-50H precision pinhole**. Manufacturer specifications give mirror diameter 25.4 mm, reflected focal length 101.6 mm and 90-degree off-axis angle; the pinhole diameter is 50±3 um. See the linked official specifications in the [return-path report](2026-12-01-ghost-return-model.md).
+
+The ordering is pinhole -> OAP -> phone UDC. Approximate distances are **115 mm from pinhole to mirror centre along the optical path**, and **635 mm mirror to phone**. The operator confirms that collimation was the alignment goal. This is not a measured collimation result. The 750 mm sum is a geometric path length, **not an equivalent free-space point-source distance** through this powered mirror. The initial plane-fold interpretation is withdrawn; acquisition records are preserved.
+
+The source-end structure can reflect returning light. A screen -> OAP -> source-end -> OAP -> screen return is one candidate; UDC-internal multiple reflections are another. B/C pose changes were produced by slight phone rotation, changing the screen-normal/incidence angle. Neither the exact pivot nor wavefront is measured. The simple external paraxial candidate matches reversed motion near the nominal focus but disagrees when the reported 115 mm is used literally; this mismatch remains open, not silently absorbed into a fitted distance.
 
 System A's apparatus record is `2026-10-17-fixed-display-psf.md`; system B's is
 `2026-11-27-udc-five-band-psf-sweep.md` (geometry table) plus
@@ -123,8 +131,9 @@ not from prose in the reports:
 | display | phone's own layer, driven black |
 | reference paper | 1 m geometry; this rig is not a reproduction of it |
 
-Two reports disagree about the source distance because one of them describes
-system A. The 750 mm figure above is B's; treat it as the only one for B.
+The 750 mm figure above preserves the historical driver record for B. The
+2026-12-01 clarification supersedes its use as a free-space optical conjugate;
+see the powered folded path above. Do not import system A geometry.
 
 ## 7. Session data
 
