@@ -44,3 +44,7 @@ Detailed reports retain the real acquisition versions, input hashes, script hash
 The early [diffraction/ghost observation note](2026-11-30-diffraction-observations.md) is retained as historical exploration. Its fixed-background diagnostic must not replace the subsequent matched-dark analysis.
 
 The [source publication record](2026-12-01-source-publication.md) documents branch consolidation and the full no-hardware regression separately from scientific acceptance and historical acquisition versions.
+
+## I1 后续证据
+
+[最小候选协议](2026-12-01-i1-minimal-protocol.md)已提交并执行；[离线结果](2026-12-01-i1-offline-result.md)记录复系数合成检查与 240 个条件模型，未识别稳定物理比例。[E1/E2 方案](2026-12-01-e1-e2-experiment-protocol.md)已按操作者条件整理，光谱仪配置明确延期，无新硬件实验。

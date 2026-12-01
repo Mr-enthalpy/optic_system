@@ -90,12 +90,16 @@ def main():
                     return loss, amp, nuisance, pred, pair
                 runs = [minimize(lambda width: evaluate(width)[0], start, method='L-BFGS-B', bounds=bounds,
                                  options={'maxiter': 120, 'ftol': 1e-10}) for start in starts]
-                best = min(runs, key=lambda r: r.fun)
+                valid = [r for r in runs if r.success and np.isfinite(r.fun)]
+                if not valid:
+                    raise RuntimeError(f'No converged training solution: {key} {t} {fold} {family} {mode}')
+                best = min(valid, key=lambda r: r.fun)
                 loss, amp, nuisance, pred, pair = evaluate(best.x)
                 rvalue = float(amp[1]/amp[0]) if mode == 'P' and amp[0] > 1e-12 else None
                 row = dict(key=key, exposure_us=t, fold=fold, family=family, mode=mode,
                     widths=best.x.tolist(), converged=bool(best.success), message=str(best.message),
                     starts_converged=sum(bool(r.success) for r in runs), training_mse=float(loss),
+                    converged_selection_loss_increase=float(best.fun-min(r.fun for r in runs)),
                     held_mse=float(np.mean(((test_y-pred)[score]*weight[score])**2)),
                     held_pixels=int(score.sum()), amplitudes_dn=amp.tolist(), background_dn=nuisance.tolist(),
                     conditional_odd_even_ratio=rvalue,
