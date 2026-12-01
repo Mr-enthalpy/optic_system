@@ -6,6 +6,8 @@ This repository owns independent acquisition and calibration for two apparatus t
 
 ## Default-path boundary
 
+For PSF work, begin with `docs/psf-current-state.md` and `docs/roadmap.md`. The former is the sole execution-status/handoff record; update it after substantive progress or a changed blocker, linking evidence and the next action. Do not duplicate its progress table here or infer current steps from dated reports. Follow the dated amendments at the top of the physical model contract when older proposals conflict.
+
 Most work preceding the 2026-12-01 current work is exploratory. Keep historical campaign drivers and probes in `experiments/`, dated evidence in `docs/reports/`, and private analysis assets in ignored storage. None are automatically imported, recommended or promoted into the current workflow. Preserve narrow existing admissions and negative evidence. Today's work also needs explicit validation; chronology is not acceptance. The README owns the minimal current entry path, and historical paths in reports refer to their acquisition commits.
 
 ## Implementation ownership

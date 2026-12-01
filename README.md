@@ -4,10 +4,10 @@ Acquisition integrity and physically constrained PSF research for system B (Axon
 
 ## Current workflow
 
-1. Read the [apparatus constraints](docs/reports/2026-11-30-apparatus-register.md) and [physical model contract](docs/reports/2026-11-30-psf-model-contract.md).
+1. Start with the [current stage and session handoff](docs/psf-current-state.md), then the [research roadmap](docs/roadmap.md). Read the [apparatus constraints](docs/reports/2026-11-30-apparatus-register.md) and [physical model contract with amendments](docs/reports/2026-11-30-psf-model-contract.md) before modelling or acquisition.
 2. For authorized acquisition, use the [Camera2 task pipeline](docs/task_pipeline.md) and `scripts/capture_udc.py` with an explicit plan and current physical-condition confirmation. Validate a plan without hardware first.
 3. Preserve native frames, metadata, exposure, coordinates, matched darks and failure records. Work on analysis copies.
-4. Current research prioritizes separating broad envelope, peak wings and ghost contamination before returning to half-cell energy. There is no accepted physical-model CLI or system-B reconstruction kernel yet. T1/T2/T3 require separate admission.
+4. Develop reduced-order diffraction candidates alongside metrology and ghost-control protocols; complete empirical separation is not a prerequisite for starting physical modelling. Current step status lives only in the handoff page. There is no accepted physical-model CLI or system-B reconstruction kernel yet. T1/T2/T3 require separate admission.
 
 Source, calibration/processing, acquisition drift and imaging response all contribute to the uncertainty budget. Software tests and a clean main branch are not scientific acceptance.
 

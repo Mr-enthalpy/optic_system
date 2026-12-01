@@ -1,5 +1,18 @@
 # 2026-11-30 PSF model contract for system B
 
+## 2026-12-01 amendments — read before the original proposal
+
+The original contract below is preserved as a dated design proposal. The [current roadmap](../roadmap.md) specializes it into reduced-order lattice/structure-factor and coherent-propagation candidates, developed alongside metrology. The [handoff page](../psf-current-state.md) alone records implementation status. These amendments override conflicting statements below:
+
+- System B illumination includes a powered OAP. The approximately 115+635 mm path is not a 750 mm free-space point-source conjugate; use the [apparatus register](2026-11-30-apparatus-register.md). No LCD ruler from system A is an available scale constraint for B; an additional measurement would require its own declared setup.
+- Existing five bands, including 500/600 nm, have all been inspected. They cannot be called unseen validation bands. New predictive validation requires freezing the model and evaluation protocol before obtaining new conditions; old collapse checks need not be rerun as a mandatory first step.
+- Residual singular-value count is not a count or general bound on physical mechanisms/parameters. Time drift, sampling, source and pipeline effects must remain in its interpretation.
+- The old table's relative energy/halo measurability entries are conditional aspirations, not achieved identifiability. Coherent overlap may prevent unique positive component energies; do not infer a scattering fraction from residual subtraction. Report declared-domain observables separately from model-dependent coefficients and cross terms.
+- Finite source angle, spectral averaging, pupil/propagation and native measurement response must have explicit assumptions. Intensity convolution/addition in the schematic below is conditional, not permission to discard coherent order cross terms. Avoid counting the same finite response twice.
+- T1/T2/T3 remain separate and unaccepted; numerical thresholds below remain proposals until justified and frozen in a concrete protocol. Publication, implementation or a successful synthetic check is not scientific admission.
+
+## Original proposal (read with amendments above)
+
 Status: **design contract only. No model was implemented, no parameter was
 fitted, no result exists.** This document exists so the next session starts from
 an agreed physical form and a frozen set of acceptance criteria instead of
