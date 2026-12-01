@@ -65,7 +65,7 @@ def main():
      row=dict(key=key,exposure_us=t,fold=fold,selected=selected,shape_selected=shape_selected,same_configuration={r['mode']:r for r in same},candidates=candidates,beta_point1=sensitivity)
      rows.append(row);(out/'results.json').write_text(json.dumps(rows,indent=2,allow_nan=False),encoding='utf-8');print(key,t,fold,'C/D',c['held_mse']/selected['D']['held_mse'],flush=True)
    np.savez_compressed(out/f'{key}.npz',x=x,y=y,**saved)
- (out/'provenance.json').write_text(json.dumps(dict(inputs=inputs.hashes,protocol='d933e6d',status='conditional finite rectangular pupil, not physical admission'),indent=2),encoding='utf-8')
+ (out/'provenance.json').write_text(json.dumps(dict(inputs=inputs.hashes,protocol='d933e6d',status='conditional square/circular pupils with incoherent source modes, not physical admission'),indent=2),encoding='utf-8')
  for name in ('coherent.py','robustness_check.py','robustness.py','model.py'):(out/name).write_bytes(Path(__file__).with_name(name).read_bytes())
  hashes={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.is_file()};(out/'sha256.json').write_text(json.dumps(hashes,indent=2),encoding='utf-8')
 if __name__=='__main__':main()
