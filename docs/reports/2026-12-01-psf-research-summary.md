@@ -48,3 +48,7 @@ The [source publication record](2026-12-01-source-publication.md) documents bran
 ## I1 后续证据
 
 [最小候选协议](2026-12-01-i1-minimal-protocol.md)已提交并执行；[离线结果](2026-12-01-i1-offline-result.md)记录复系数合成检查与 240 个条件模型，未识别稳定物理比例。[E1/E2 方案](2026-12-01-e1-e2-experiment-protocol.md)已按操作者条件整理，光谱仪配置明确延期，无新硬件实验。
+
+## I2 后续证据
+
+[相干有限瞳结果](2026-12-01-i2-result.md)：完整交叉项在 14/16 条件优于独立级次强度和，奇偶比例的重复条件跨度减小；瞳尺度触边，未识别真实传播参数。光谱仪配置继续延期，无新硬件实验。

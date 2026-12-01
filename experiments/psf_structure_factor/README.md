@@ -1,0 +1,14 @@
+# Explicit offline structure-factor experiments
+
+These are research candidates, not accepted PSF kernels or capture tools. No hardware is imported or operated. Read the [I1 protocol](../../docs/reports/2026-12-01-i1-minimal-protocol.md) and [I2 protocol](../../docs/reports/2026-12-01-i2-protocol.md) before interpreting outputs.
+
+From the member root, use the repository environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests/test_i1_structure_factor.py tests/test_i2_coherent.py
+.\.venv\Scripts\python.exe experiments/psf_structure_factor/coherent_check.py --input <private-analysis-bundle> --output <new-output-directory>
+```
+
+The private bundle must contain the existing native crops, matching darks, validated I1 `i1_two_motif_02` coordinates/results and original analysis helpers. The output directory must not exist. Inputs remain read-only; paths are explicit, not embedded machine locations. Results retain the prior geometry/envelope selection dependence and cannot be treated as unseen-band validation.
+
+`model.py` defines complex two-motif coefficients. `coherent.py` defines a finite rectangular pupil amplitude response and integrates intensity over each native pixel. `coherent_check.py` compares independent orders, within-class coherence, and complete coherence. The effective phase and pupil scales are conditional coordinates, not measured physical distances or aperture diameters. Spectral averaging examples are not a monochromator calibration.
