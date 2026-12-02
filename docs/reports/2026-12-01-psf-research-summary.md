@@ -2,7 +2,7 @@
 
 **Evidence snapshot, not the live work queue.** For the subsequent user-directed parallel physics/metrology plan and current step, use the [roadmap](../roadmap.md) and [handoff](../psf-current-state.md). That plan supersedes the serial work priority described below, while preserving the findings and limits.
 
-For a component-based synthesis, read the [PSF component stage report](2026-12-01-psf-component-stage-report.md): established primary structures, supported secondary features, unresolved contributions, and research questions. The index below retains the detailed evidence trail.
+For a component-based synthesis, read the [current PSF component stage report](2026-12-02-psf-component-stage-report.md): established primary structures, supported secondary features, unresolved contributions, and research questions. The index below retains the detailed evidence trail.
 
 The Axon 20 measurements support an ordered diffraction array, repeatable weaker lattice classes, and a broad illumination-dependent envelope. They do not yet identify unique physical orders, a separately measured scattering halo, or accepted model kernels. A/B/C below are phone poses within system B; system A's LCD kernels remain the reconstruction protocol's inputs.
 
@@ -64,3 +64,7 @@ The [source publication record](2026-12-01-source-publication.md) documents bran
 ## 2026-12-02 外域观测和近抵消数值审计
 
 [新报告](2026-12-02-i2-coverage-stability-result.md)区分三类问题：原模型的截断敏感性、不同起点的优化结果、极端新解的浮点抵消。已有原生裁剪提供 0.14–0.28λ 格点对比；鬼影附近有合成正信号但曝光不相容，不能独立分离远翼。全帧访问待操作者恢复，尚未完成全帧逐帧审计。光谱仪配置继续延期。
+
+## 当前阶段综合报告
+
+[2026-12-02 成分阶段报告](2026-12-02-psf-component-stage-report.md)按主成分、次成分、未定成分与研究问题汇总至 `1d8b03e` 的证据。旧成分报告保留为快照；当前执行状态仅维护于状态页。本次为文档综合，无新增采集或拟合。

@@ -4,6 +4,8 @@
 
 ## 当前位置
 
+**当前分析阶段：I2 候选模型的观测约束与可辨识性核查；尚未进入独立物理预测验收。** 本阶段综合判断见[2026-12-02 成分阶段报告](reports/2026-12-02-psf-component-stage-report.md)，按主成分、次成分、未定成分及研究问题阅读；本页仍是唯一执行状态记录。
+
 **I2 已完成本地裁剪外域审计及近抵消数值检查。0.14–0.28λ 有可用格点观测；鬼影远翼尚未独立分离。全帧只读入口待恢复，不能把裁剪审计标为全帧完成。E1/E2 无新硬件，光谱仪配置延期。**
 
 | 步骤 | 当前状态 | 下一动作 |
@@ -19,7 +21,7 @@
 
 ## 下一会话从这里开始
 
-先读[覆盖与数值稳定性报告](reports/2026-12-02-i2-coverage-stability-result.md)及[协议](reports/2026-12-02-i2-coverage-stability-protocol.md)。本地裁剪审计和六条件稳定性计算已完成，无须重跑；三个只读 SSH 尝试被远端关闭，操作者已确认入口未变、稍后恢复。下一步先核查实验机已有全帧及配套暗场，不启动新采集。全帧逐帧完整性和主峰—鬼影之间的远翼覆盖尚待完成，不把历史全帧图当当前测光数据。
+先读[当前阶段报告](reports/2026-12-02-psf-component-stage-report.md)掌握结论，再读[覆盖与数值稳定性报告](reports/2026-12-02-i2-coverage-stability-result.md)及[协议](reports/2026-12-02-i2-coverage-stability-protocol.md)。本地裁剪审计和六条件稳定性计算已完成，无须重跑；三个只读 SSH 尝试被远端关闭，操作者已确认入口未变、稍后恢复。下一步先核查实验机已有全帧及配套暗场，不启动新采集。全帧逐帧完整性和主峰—鬼影之间的远翼覆盖尚待完成，不把历史全帧图当当前测光数据。
 
 若入口仍不可用，可预登记用本地已完整覆盖的 0.14–0.28λ 格点局部对比检验解析包络，不能增加逐峰自由幅度。原截断前向敏感性在稳定算法中仍存在；原优化有起点依赖，极端新解有浮点抵消问题，报告已分别记录。不得把较低训练目标或巨大尺度近抵消解解释成物理透射率、能量或相干机制验收。
 
@@ -38,8 +40,8 @@
 
 ## 证据和资产入口
 
-[成分报告](reports/2026-12-01-psf-component-stage-report.md)概括结论，[证据索引](reports/2026-12-01-psf-research-summary.md)链接详细计算。既有私有派生资产位于忽略目录 `outputs/ghost_resume_20261130/`；如在本机存在，`ghost_return_01/`、`supported_halo_03/`、`residual_pipeline_01/` 等供复查，不是默认实现。不要搬移或删除原始数据。
+[当前成分报告](reports/2026-12-02-psf-component-stage-report.md)概括结论；[2026-12-01 报告](reports/2026-12-01-psf-component-stage-report.md)保留为历史快照，[证据索引](reports/2026-12-01-psf-research-summary.md)链接详细计算。既有私有派生资产位于忽略目录 `outputs/ghost_resume_20261130/`；如在本机存在，`ghost_return_01/`、`supported_halo_03/`、`residual_pipeline_01/` 等供复查，不是默认实现。不要搬移或删除原始数据。
 
-实际采集运行库 `e0290aaf44eae414c094ccdcdc8bc4cfa6d897a2`、驱动 `018498928f87ad38fdd7be6248f15f88a0a5d902`；成分报告基线 `7e03e58`。新路线来自后续评议，不是这些采集版本已实现的功能。维护源码在 `udc-main`，准入仅由 Meta gitlink 决定。
+实际采集运行库 `e0290aaf44eae414c094ccdcdc8bc4cfa6d897a2`、驱动 `018498928f87ad38fdd7be6248f15f88a0a5d902`；旧成分报告基线 `7e03e58`，当前阶段报告综合研究证据至 `1d8b03e`，两者都不是新的采集版本。新路线来自后续评议，不是这些采集版本已实现的功能。维护源码在 `udc-main`，准入仅由 Meta gitlink 决定。
 
 旧 pin 没有本页时读 [udc-main 远端本页](https://github.com/Mr-enthalpy/optic_system/blob/udc-main/docs/psf-current-state.md)；本地引用已核对新鲜度后，也可 `git show udc-main:docs/psf-current-state.md`。实施修改才切维护/功能分支；发布不推进 Meta pins。
