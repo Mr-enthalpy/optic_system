@@ -72,3 +72,7 @@ The [source publication record](2026-12-01-source-publication.md) documents bran
 ## 2026-12-02 阶段方向更新
 
 [阶段决策](2026-12-02-expanded-experiment-decision.md)结束以旧数据成分分离/优化为主的阶段，转入 E1/E2 扩展观测主线。[分层设计](2026-12-02-e1-e2-expanded-design.md)区分密集基准、参数筛选、关键状态扩展与独立验证；原 I1/I2 解释冻结为探索性基线，不代表验收。本次无新硬件或拟合。执行进度仅在状态页维护。
+
+## E1/E2 操作准备
+
+[操作协议](2026-12-02-e1-e2-execution-protocol.md)按光路配置组织；[能力和存储审计](2026-12-02-acquisition-readiness-audit.md)记录 79 项合成测试、95 计划草案、容量预算及远端不可访问。没有启动硬件或删除历史数据。
