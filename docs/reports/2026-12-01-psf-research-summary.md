@@ -25,7 +25,7 @@ The Axon 20 measurements support an ordered diffraction array, repeatable weaker
 
 The initial B-pose vectors at 550 nm are approximately `(4.76,6.52)` and `(-4.76,6.58)` acquired px. Their union with the half-cell class admits a finer near-rectangular candidate with vectors `(4.762,-0.028)` and `(0,6.548)` px. This is an image-coordinate hypothesis, not an absolute display pitch or recovered OLED layout.
 
-## Current stopping point
+## Historical component-analysis stopping point (superseded work priority)
 
 Work is focused on identifying and constraining the broad envelope before returning to half-cell energy assignment. Peak wings, unresolved overlap, source angular/spectral properties, ghost wings, calibration/processing and finite system response remain possible contributors. A residual is not automatically a defect in the physical PSF model. Do not absorb unmeasured source or pipeline effects into new optical parameters merely to reduce error.
 
@@ -68,3 +68,7 @@ The [source publication record](2026-12-01-source-publication.md) documents bran
 ## 当前阶段综合报告
 
 [2026-12-02 成分阶段报告](2026-12-02-psf-component-stage-report.md)按主成分、次成分、未定成分与研究问题汇总至 `1d8b03e` 的证据。旧成分报告保留为快照；当前执行状态仅维护于状态页。本次为文档综合，无新增采集或拟合。
+
+## 2026-12-02 阶段方向更新
+
+[阶段决策](2026-12-02-expanded-experiment-decision.md)结束以旧数据成分分离/优化为主的阶段，转入 E1/E2 扩展观测主线。[分层设计](2026-12-02-e1-e2-expanded-design.md)区分密集基准、参数筛选、关键状态扩展与独立验证；原 I1/I2 解释冻结为探索性基线，不代表验收。本次无新硬件或拟合。执行进度仅在状态页维护。
