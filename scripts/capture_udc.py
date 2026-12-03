@@ -21,6 +21,8 @@ def main(argv=None):
     parser.add_argument("--condition-verified", action="store_true", help="Operator confirms the current physical arrangement")
     parser.add_argument("--camera-id")
     parser.add_argument("--serial", help="Local transport selection, not persisted")
+    parser.add_argument("--archive-before-next-batch", action="store_true", help="Wait for verified development archive, then delete ONLY this exported phone run")
+    parser.add_argument("--archive-timeout", type=float, default=900)
     args = parser.parse_args(argv)
     if args.hardware and (args.adb is None or args.output is None):
         parser.error("--hardware requires explicit --adb and a new --output directory")
@@ -30,8 +32,11 @@ def main(argv=None):
             print(json.dumps(plan.to_dict(), indent=2, allow_nan=False))
             return 0
         from tasks.udc.capture import run_udc_capture_plan
+        from tasks.udc.archive import BatchArchiveGate
+        gate = BatchArchiveGate(args.archive_timeout) if args.archive_before_next_batch else None
         result = run_udc_capture_plan(plan, adb=args.adb, output=args.output,
-                                      condition_verified=args.condition_verified,camera_id=args.camera_id,serial=args.serial)
+                                      condition_verified=args.condition_verified,camera_id=args.camera_id,serial=args.serial,
+                                      archive_gate=gate)
         print(json.dumps({"output":str(args.output.resolve()),"capture_complete":result["capture_complete"],"run_succeeded":result["run_succeeded"]}))
         return 0
     except (ValueError, RuntimeError, OSError) as error:

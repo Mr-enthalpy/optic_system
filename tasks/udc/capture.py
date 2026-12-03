@@ -10,7 +10,7 @@ from .plan import UDCCapturePlan
 
 def run_udc_capture_plan(plan: UDCCapturePlan, *, adb: Path, output: Path,
                          condition_verified: bool = False, camera_id: str | None = None,
-                         serial: str | None = None, wait_seconds: float = 180) -> dict:
+                         serial: str | None = None, wait_seconds: float = 180, archive_gate=None) -> dict:
     if not isinstance(plan, UDCCapturePlan):
         raise TypeError("Expected UDCCapturePlan, not LCD CapturePlan")
     if plan.condition != "unspecified" and condition_verified is not True:
@@ -36,6 +36,10 @@ def run_udc_capture_plan(plan: UDCCapturePlan, *, adb: Path, output: Path,
     try:
         device = phone.Device(Path(adb), serial)
         for index, batch in enumerate(plan.batches):
+            if archive_gate is not None and hasattr(archive_gate, "preflight"):
+                stage = "archive_capacity_preflight"
+                publish("running", stage)
+                archive_gate.preflight(device, output, batch.frames)
             batch_dir = output/f"batch_{index:03d}"
             batch_dir.mkdir()
             current = {"batch_index":index,"exposure_us":batch.exposure_us,"frames":batch.frames,
@@ -83,6 +87,10 @@ def run_udc_capture_plan(plan: UDCCapturePlan, *, adb: Path, output: Path,
             current["metadata_serialization_issues"] = summary["metadata_serialization_issues"]
             current["max_saturation_fraction"] = max((f["fraction_at_or_above_declared_white"] for f in summary["frames"]
                                                       if f["fraction_at_or_above_declared_white"] is not None), default=None)
+            if archive_gate is not None:
+                stage = "archive_and_release"
+                publish("running", stage)
+                current["archive"] = archive_gate(device, batch_dir, state["run_id"])
         report["run_succeeded"] = True
         publish("completed", "done")
         return report
