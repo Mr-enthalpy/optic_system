@@ -133,3 +133,33 @@ def test_phone_capacity_fails_closed(tmp_path, df):
             return df
     with pytest.raises((RuntimeError, ValueError)):
         BatchArchiveGate().preflight(Phone(), tmp_path, 6)
+
+
+@pytest.mark.parametrize('persistent', [False, True])
+def test_transport_sharing_lock_never_repeats_phone_release(tmp_path, monkeypatch, persistent):
+    from tasks.udc import archive
+    batch, phone = fixture(tmp_path)
+    record = prepare_batch(batch, RID)
+    write_json(batch / 'archive-ack.json', {**record, 'verified': True})
+    release_verified_run(phone, batch, record)
+    original = Path.unlink
+    attempts = []
+    def locked(path, **kwargs):
+        if path.name == 'archive-payload.tar':
+            attempts.append(1)
+            if persistent or len(attempts) < 3:
+                error = PermissionError('synthetic Windows sharing violation')
+                error.winerror = 32
+                raise error
+        return original(path, **kwargs)
+    monkeypatch.setattr(Path, 'unlink', locked)
+    monkeypatch.setattr(archive.time, 'sleep', lambda _: None)
+    if persistent:
+        with pytest.raises(RuntimeError, match='cleanup only'):
+            finish_transport(batch, record)
+        assert len(attempts) == 8 and (batch / 'archive-payload.tar').exists()
+    else:
+        finish_transport(batch, record)
+        assert len(attempts) == 3 and not (batch / 'archive-payload.tar').exists()
+    assert len(phone.deleted) == 1
+    assert (batch / 'archive-complete.json').exists()

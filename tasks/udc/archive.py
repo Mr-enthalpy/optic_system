@@ -157,4 +157,15 @@ def finish_transport(batch_dir, record):
         raise ValueError("Release receipt required before transport cleanup")
     write_json(batch_dir / "archive-complete.json", record)
     (batch_dir / "archive-ready.json").unlink(missing_ok=True)
-    (batch_dir / "archive-payload.tar").unlink(missing_ok=True)
+    # A disconnected Windows SSH sender can briefly outlive its client and hold
+    # this redundant tar open. Never repeat phone release to resolve that lock.
+    for attempt in range(8):
+        try:
+            (batch_dir / "archive-payload.tar").unlink(missing_ok=True)
+            break
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (32, 33):
+                raise
+            if attempt == 7:
+                raise RuntimeError("Transport bundle remains locked; phone release is recorded. Retry release_udc_batch for transport cleanup only.") from error
+            time.sleep(min(.2 * 2**attempt, 2))
