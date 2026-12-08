@@ -1,5 +1,7 @@
 # 2026-11-30 Apparatus register: two systems, not one
 
+**2026-12-08 · System B rebuild decision.** The operator reports that the previous setup has been dismantled. The planned baseline is direct pinhole illumination through a non-polarizing beam splitter, with one arm feeding the Axon 20 UDC and the other the FieldSpec collecting head. The proposed path omits the powered OAP. Assembly, distances, arm assignments, phone orientation and return-spot location await field registration. The original approximately 115 + 635 mm path and A/B/C poses belong to the historical measurements.
+
 Status: **documentation and provenance only. No new optical measurement, no new
 capture, no change to any registered analysis.** This record exists because two
 different apparatus have been described with the same words, and the overlap has
