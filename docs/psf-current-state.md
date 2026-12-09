@@ -5,7 +5,7 @@
 
 ## 当前位置
 
-**FieldSpec 端到端只读复验待续。** 本轮已逐项复核上游历史实机批次包中13份原始谱的CSV与BIN哈希。前轮实验机本地状态GET成功，本轮开发机至实验机的既有内网SSH入口两次超时，SSH转发、在线UUID重复导出及运行实例的部署版本均待连通后核对。私有复验脚本位于开发机光学成员的 `outputs/storage_audit_20261202/check_fs_tunnel.py`，使用上游已有验收UUID和临时目录，只作GET。恢复后重跑并将CSV与BIN逐字节和先前批次ZIP比对。P0等待授权。
+**FieldSpec 端到端只读复验已完成（12月9日）。** 已恢复内网SSH。8775监听进程与部署实例PID一致，命令行与active.json均指向release 20261208T195602Z，包版本0.1.0。已安装包的16个Python模块与FieldSpecCaptrue提交4cdc2d8逐文件SHA256一致。通过临时SSH转发以原UUID文件名两次导出历史测量 3ae8cb22-ed20-4c8b-badd-cb2bbe53185f，与原 completed-batch.zip 对应raw成员逐字节比较，BIN 8860字节、CSV 56033字节、JSON 3172字节，两轮全部一致。导出前后服务状态均为 DISCONNECTED。复验已关闭，下一现场步骤仍为登记直照分束新几何和P0授权。
 
 **12月9日更新。** FieldSpec 已在实验机以登录启动的持久 Web 服务部署。本次只读状态检查通过，仪器断开。开发波段采用服务持有会话，开发机以 measurement_id 导入并校验原始参考谱；保留波段仍需先落实历史与预览隔离。见[服务接入与重试](reports/2026-12-08-fieldspec-software.md)。直照小孔分束光路待搭、P0待授权，现场计量义务继续保留。
 
