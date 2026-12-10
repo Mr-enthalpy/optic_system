@@ -200,7 +200,7 @@ outer-wing signal (~0.02–0.05 DN/px) is below the unbracketed reference error.
 reported as measured, including negative or null results.
 
 
-## 7. Outcome of section 6 (written after the dark blocks were archived, mid-session)
+## 7. Outcome of section 6 (written mid-session; section 11 and 12 add the post-closing results)
 
 **6.1 darkness: pass.** Core-region sum at 800 us versus 400 ms is 28227.4 versus 28211.2 DN, a 0.06 %
 difference, so the opening block really is dark and the stop was seated. On the final estimator (patch
