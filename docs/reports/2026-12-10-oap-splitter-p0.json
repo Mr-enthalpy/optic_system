@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "optical_state_id": "G0_OAP_SPLIT_20261210",
-  "protocol_id": "P0-OAP-SPLIT-v1-draft",
+  "protocol_id": "P0-OAP-SPLIT-v1",
   "hardware_authorized": false,
-  "field_binding_complete": false,
-  "source_description": "LBTEK PS05-50H pinhole, 50 um nominal, OAP for collimation, non-polarizing splitter: T to Axon 20 UDC, R to FieldSpec. Shared dark: insert opaque stop upstream of pinhole. Operator reports pinhole-OAP 105 mm, OAP-splitter 200 mm, OAP-phone 745 mm, splitter-FieldSpec inlet 10 mm. See 2026-12-10-oap-splitter-setup.md for endpoint and pose binding.",
-  "geometric_path_mm": null,
+  "field_binding_complete": true,
+  "source_description": "LBTEK PS05-50H, 50 um; aperture to OAP incidence point 105 mm; same point to splitting plane 200 mm and via that plane to phone UDC outer screen 745 mm. T to tilted Axon 20 to separate ghost and main PSF; R to centered bare fiber, axis parallel to reflected beam, facet 10 mm from splitting plane. Common dark: opaque stop before pinhole.",
+  "geometric_path_mm": 850,
   "aperture_um": 50,
   "display_state": "Fixed black; operator must record actual display and environment at preflight",
   "iso": 100,
@@ -91,8 +91,8 @@
     "phone_port": "T",
     "fieldspec_port": "R",
     "shared_dark": "opaque stop before pinhole",
-    "endpoint_notes": null,
-    "phone_mount_and_display": null,
-    "fieldspec_mount_and_coupling": null
+    "endpoint_notes": "Distances follow the beam between the aperture, OAP incidence point, splitting plane, UDC screen surface and bare-fiber facet.",
+    "phone_mount_and_display": "Tilted intentionally for ghost separation. Fixed black planned. Mount has no mechanical angle readout. Log phone level and ghost-minus-main displacement during authorized preflight.",
+    "fieldspec_mount_and_coupling": "Bare fiber centered on reflected beam, longitudinal axis parallel to beam."
   }
 }
