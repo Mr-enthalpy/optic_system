@@ -48,15 +48,15 @@ darks: many short batches, and ISO 1550 as a way to lift the annulus signal off 
 pre-registered before the first frame. Evidence: [the P0c report](2026-12-11-oap-splitter-p0c.md)
 sections 7-11.
 
-- **Multi-batch averaging is real, and it is still not a detection.** At N = 7 valid cycles the
-  per-channel dark-batch SEM is 19.0 / 11.9 / 12.2 / 14.9 DN, and the 400 nm annulus is
+- **Multi-batch averaging is real; it is not a detection.** At N = 7 valid cycles the per-channel
+  dark-batch SEM is 19.0 / 11.9 / 12.2 / 14.9 DN, and the 400 nm annulus is
   +86.4 / +88.4 / +56.4 / +14.5 DN, i.e. 3.65 / 3.70 / 2.18 / 0.62 sigma (0.0108 / 0.0110 / 0.0070 /
-  0.0018 DN/px). The same darks, split 4|3, produce maximum differences of 72.1 / 55.5 / 47.8 / 61.7 DN -
-  only 1.2-1.6x smaller than the signal in the three channels that pass, and 4x larger in channel 3.
-  So the offset does average down as independent batches, and the resulting mean is still not
-  distinguishable from a structured residual of comparable size. **No 400 or 750 nm outer-wing number
-  may enter the model**, and any future one must be quoted with this null computed on its own darks.
-  750 nm remains unmeasured.
+  0.0018 DN/px). The same darks, split 4|3, reproduce the independent-batch prediction to within 1.5 %
+  (sd 38.9 / 24.4 / 25.0 / 30.6 DN against 38.3 / 24.1 / 24.6 / 30.2 DN), so the offset does average down
+  as independent batches and the reported annulus values replace the P0b single-dark numbers. What that
+  does not do is test the band side: every null is dark versus dark, so a pedestal that illumination
+  induces in the band block would never appear in it. **No 400 or 750 nm outer-wing number may enter the
+  model** on the strength of these values; channel 3 is below 1 sigma and 750 nm remains unmeasured.
 - **ISO is closed for the annulus, and not in the simple pre-gain/post-gain way.** Between ISO 100 and
   ISO 1550 at 400 ms the annulus black level moves by 120-300 DN, with blue and red moving together and
   the two green tiles together, and the light-history term (intra-cycle plus cycle-boundary readings,

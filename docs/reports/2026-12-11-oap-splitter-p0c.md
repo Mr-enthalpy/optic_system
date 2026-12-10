@@ -254,24 +254,24 @@ measured scatter is the input to that prediction, not the criterion.
    That was corrected before the run reported here. No verdict can change: the only block whose
    comparison moves is `0022`, whose margin over either candidate dark is >27 000 DN against a 100 DN
    gate.
-4. **4.1's "computed twice" is degenerate in this design.** Each cycle holds exactly one ISO 100 band
-   block and one ISO 100 dark block, so `mean(band) - mean(adjacent darks)` and
-   `mean(band) - mean(all darks)` are algebraically the same number (they agree to 1e-14 DN). The
-   pre-registered comparison `|S_mean - S_single|` is therefore vacuous as a mean-level check; the
-   quantity actually reported below is the per-cycle `|S_adjacent - S_multibatch|`, which is the
-   meaningful version and is what section 4.1 was after.
+4. **4.1's "computed twice" is degenerate in this design, and its yardstick is mis-derived.** Each cycle
+   holds exactly one ISO 100 band block and one ISO 100 dark block, so `mean(band) - mean(adjacent darks)`
+   and `mean(band) - mean(all darks)` are algebraically the same number (they agree to 1e-14 DN). The
+   pre-registered `|S_mean - S_single|` check is therefore vacuous at the level of means, and the
+   `s·sqrt(1+1/8)` it is compared against is the null for two *independent* estimates, which these are
+   not. Section 8 reports the per-cycle difference and the correct null for it.
 
 ## 8. P0c-1: the batch-common offset does average down
 
 All values are per Bayer channel on the 400 nm annulus (48-112 px from the session centre
 (1607.731, 841.060)), per-channel in-frame corner reference, frames 2-6, N = 7.
 
-| channel | s (DN) | SEM = s/√7 | S(100) (DN) | band SEM | combined SEM | σ | DN/px | conservative σ | null max (DN) | S / null max |
+| channel | s (DN) | SEM = s/√7 | S(100) (DN) | band SEM | combined SEM | σ | DN/px | conservative σ | split-half sd | iid prediction |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0 B | 50.1 | **19.0** | +86.4 | 14.2 | 23.7 | **3.65** | 0.01075 | 3.22 | 72.1 | 1.20 |
-| 1 G | 31.5 | **11.9** | +88.4 | 20.7 | 23.9 | **3.70** | 0.01099 | 3.70 | 55.5 | 1.59 |
-| 2 G | 32.2 | **12.2** | +56.4 | 22.8 | 25.9 | **2.18** | 0.00701 | 2.18 | 47.8 | 1.18 |
-| 3 R | 39.5 | **14.9** | +14.5 | 18.0 | 23.4 | **0.62** | 0.00180 | 0.62 | 61.7 | 0.24 |
+| 0 B | 50.1 | **19.0** | +86.4 | 14.2 | 23.7 | **3.65** | 0.01075 | 3.22 | 38.9 | 38.3 |
+| 1 G | 31.5 | **11.9** | +88.4 | 20.7 | 23.9 | **3.70** | 0.01099 | 3.70 | 24.4 | 24.1 |
+| 2 G | 32.2 | **12.2** | +56.4 | 22.8 | 25.9 | **2.18** | 0.00701 | 2.18 | 25.0 | 24.6 |
+| 3 R | 39.5 | **14.9** | +14.5 | 18.0 | 23.4 | **0.62** | 0.00180 | 0.62 | 30.6 | 30.2 |
 
 **4.1 PASSES on its pre-registered criterion in all four channels** (SEM ≤ 25 DN). The per-batch
 scatter `s` = 50.1 / 31.5 / 32.2 / 39.5 DN is consistent with the ~45 DN that the P0 eight-rung ladder
@@ -279,23 +279,34 @@ suggested, so the batch-to-batch behaviour is reproducible between sessions. The
 column replaces the combined SEM with the larger of it and the null-hypothesis prediction
 `s·sqrt(2/7)`; only channel 0 moves, from 3.65σ to 3.22σ.
 
-Two things must be said with the PASS.
+Two things must be said with the PASS, and both replace a comparison the pre-registration derived
+incorrectly.
 
-**First, PASS buys precision, not a measured wing.** The last two columns are the same estimator applied
-to the session's own darks: all 35 4|3 splits of the seven ISO 100 dark levels give maximum |difference|
-72.1 / 55.5 / 47.8 / 61.7 DN. So the 400 nm annulus signal is only **1.2-1.6x** the largest excursion that
-the same darks produce when nothing illuminates them, in the three channels that reach 2σ, and **0.24x**
-in channel 3. Section 5 already says a PASS does not establish that the wing is a real optical signal;
-this is the number that makes that sentence concrete. Averaging over batches demonstrably reduces the
-*random* error, and it does not demonstrably separate the wing from a structured residual of comparable
-size. Channel 3 (R) is not measurable at 400 nm on this evidence at all.
+**First, the darks are indistinguishable from independent batches - which is all a dark-vs-dark test can
+establish.** All 35 4|3 splits of the seven ISO 100 dark levels give |difference| maxima of
+72.1 / 55.5 / 47.8 / 61.7 DN and sd 38.9 / 24.4 / 25.0 / 30.6 DN. A 4-vs-3 split difference has sd
+`s·sqrt(1/4+1/3)` = 38.3 / 24.1 / 24.6 / 30.2 DN at the measured `s`, so the observed spread matches the
+independent-batch prediction to within 1.5 % in every channel: no slow drift or other batch-level
+structure appears beyond the scatter already counted. This statistic is **not** the error bar of `S`: it
+is a difference of two group means (scale 0.76 s) while `S` is a seven-batch mean (scale 0.38 s), so its
+maximum must not be compared with `S` directly, and section 5's warning is not discharged by that
+comparison.
 
-**Second, the adjacent dark is a better reference than the design predicted.** Per-cycle
-`|S_adjacent - S_multibatch|` is 37.9 / 27.2 / 23.9 / 30.2 DN, below the predicted
-`s·sqrt(1+1/8)` = 53.6 / 33.7 / 34.5 / 42.2 DN in every channel. An adjacent dark inside the same cycle
-therefore shares part of the offset with its band block. That is the opposite of a reason to drop the
-adjacent dark, and it means a multi-batch mean and an adjacent dark are not independent estimates of the
-same thing.
+**Second, the pre-registered `|S_mean - S_single|` check is not a test of independence.** `S_mean` and
+`S_adjacent` share the same band block, so their difference is just `mean_dark - dark_k`, whose mean
+absolute value under independent batches is `0.739 s` = 37.0 / 23.3 / 23.8 / 29.2 DN. The observed
+37.9 / 27.2 / 23.9 / 30.2 DN matches that. The pre-registered yardstick `s·sqrt(1+1/8)` =
+53.6 / 33.7 / 34.5 / 42.2 DN is the prediction for two *independent* estimates and is the wrong null
+here; the observed value confirms independence rather than showing that an adjacent dark shares the
+offset with its band block.
+
+What the darks cannot test is the band side. Every null in this section is dark versus dark, so a pedestal
+that illumination induces in the band block and not in the dark block never enters it, and at
+0.0108 DN/px such a pedestal would be 1/1500 of the block's own core level. 4.1 therefore establishes
+that the 400 nm annulus excess is **not dark-side batch structure**; it does not establish that the
+excess is optical. By the pre-registration the multi-batch values replace the P0b single-dark numbers as
+the reported annulus values - +86.4 / +88.4 / +56.4 / +14.5 DN at 3.65 / 3.70 / 2.18 / 0.62 sigma - but
+section 5 still forbids calling any of them a wing, and channel 3 does not even reach 1 sigma.
 
 **Mechanism note, from the audit record.** The whole-frame batch mean (frames 2-6) varies across the 16
 dark blocks by only **0.148 DN** peak to peak, while a single channel's annulus level moves by up to
@@ -359,18 +370,18 @@ ISO 1550 half is not rejected for saturation. It is rejected as an ISO lever bec
 Not a pre-registered criterion, and not a decision. `S(1550)` uses each ISO 1550 band block against the
 ISO 1550 dark that closes its own cycle.
 
-| channel | S(1550) (DN) | SEM | σ | DN/px | own null max (DN) | S / null max | S(100) / null max |
-|---|---|---|---|---|---|---|---|
-| 0 B | +1113.7 | 64.4 | 17.3 | 0.1385 | 115.2 | 9.7 | 1.20 |
-| 1 G | +1035.6 | 87.9 | 11.8 | 0.1288 | 322.4 | 3.2 | 1.59 |
-| 2 G | +999.4 | 38.3 | 26.1 | 0.1242 | 107.5 | 9.3 | 1.18 |
-| 3 R | +564.1 | 40.2 | 14.0 | 0.0702 | 132.2 | 4.3 | 0.24 |
+| channel | S(1550) (DN) | SEM | σ | DN/px | split-half sd (DN) | iid prediction |
+|---|---|---|---|---|---|---|
+| 0 B | +1113.7 | 64.4 | 17.3 | 0.1385 | 61.7 | 60.8 |
+| 1 G | +1035.6 | 87.9 | 11.8 | 0.1288 | 141.9 | 139.9 |
+| 2 G | +999.4 | 38.3 | 26.1 | 0.1242 | 53.7 | 52.9 |
+| 3 R | +564.1 | 40.2 | 14.0 | 0.0702 | 70.3 | 69.3 |
 
-The ISO 1550 arm measures the same annulus 12-26σ against its own adjacent dark and 3.2-9.7x the null
-excursion of the same darks, against 1.2-1.6x at ISO 100. Referred back to the ISO 100 gain (dividing
-the 1550 arm by the nominal 15.5), its annulus uncertainty is 2.5-5.7 DN against 11.9-25.9 DN for the
-ISO 100 arm. This is a real lead and it is the one result of P0c that points at a better weak-band
-setting.
+The ISO 1550 darks are independent-batch consistent to the same 1.5 % as the ISO 100 ones, so the
+12-26 sigma reflects the 15.5x signal and not a quieter reference. Referred back to the ISO 100 gain
+(dividing the 1550 arm by the nominal 15.5), its annulus uncertainty is 2.5-5.7 DN against 11.9-25.9 DN
+for the ISO 100 arm. This is a real lead and it is the one result of P0c that points at a better
+weak-band setting.
 
 It is nevertheless **not** promoted to a dense-scan setting, for three reasons that are all in the data:
 
@@ -394,13 +405,16 @@ adjacent dark per block and a null test on the ISO 1550 darks at the precision b
   run adds no reason to reopen them.
 - **The weak-band design should use many short batches, not one long batch.** That is the one thing 4.1
   established, and it is the mechanism the P0b amendment named as the only supported remedy. At N = 7
-  the annulus uncertainty is 23-26 DN combined, i.e. ~0.0030 DN/px per channel; more cycles keep
-  improving it as `1/sqrt(N)`.
-- **The null test travels with every weak-band number.** A multi-batch mean at 3.2-3.7σ with a
-  same-session null maximum only 1.2-1.6x smaller is not a measured wing. The dense scan should compute
-  the split-half null on its own darks for the same estimator and quote it beside the signal.
-- **400 nm channel 3 (R) is not measurable** at 0.62σ with a null maximum 4x its signal, and **750 nm is
-  not measured at all.** Neither changes: 750 nm was excluded from this run deliberately.
+  the annulus uncertainty is 23-26 DN combined, i.e. ~0.0030 DN/px per channel, and more cycles reduce it
+  as `1/sqrt(N)` as long as the batches stay independent - which is what the split-half null tests, and
+  what it passed here.
+- **The dark null travels with every weak-band number, and it does not cover the band side.** A
+  multi-batch mean at 3.2-3.7 sigma whose darks are indistinguishable from independent batches is a
+  measured *annulus excess*; whether that excess is optical is a separate question that no dark-vs-dark
+  test can answer. The dense scan should quote the split-half null on its own darks beside the signal,
+  as a homogeneity check on the reference rather than as the error bar.
+- **400 nm channel 3 (R) is not measurable** at 0.62 sigma, and **750 nm is not measured at all.**
+  Neither changes: 750 nm was excluded from this run deliberately.
 - **No PSF, no model parameter, no tier, no protocol change.** The frozen 21-band `reconstruction`
   protocol still consumes system A's kernels and is untouched.
 
