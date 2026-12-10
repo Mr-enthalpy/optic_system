@@ -148,7 +148,7 @@ section is lowered after looking at the data.
 | plans | 32 |
 | frames | 192 (32 batches x 6) |
 | size | 192 x 30.7 MiB = **5.8 GiB**, against 850 GB free on the host |
-| time | 32 batches at ~1.5 min = **45-55 min**, plus 16 stop actions |
+| time | **55-70 min** wall: about 7 min to export 5.8 GiB at the measured 13.6 MiB/s, the 32 burst captures total under 10 min (a 60-frame P0b batch ran in 1.3 min), and the rest is per-plan reference, audit and the 16 swaps |
 | operator actions | 16 stop insert/remove, 32 per-plan condition confirmations |
 | local archive | `E:/datasets/axon20/development/P0_OAP_SPLIT_20261211_02/` |
 | remote archive | `D:/datasets/axon20/development/P0_OAP_SPLIT_20261211_02/` |
