@@ -190,3 +190,40 @@ outer-wing signal (~0.02–0.05 DN/px) is below the unbracketed reference error.
 60-frame white term (5.6 DN per 8044 px tile) sets the quoted uncertainty and the per-channel SNR is
 reported as measured, including negative or null results.
 
+
+## 7. Outcome of section 6 (written after the dark blocks were archived, mid-session)
+
+**6.1 darkness: pass.** Core-region sum at 800 us versus 400 ms is 28227.4 versus 28211.2 DN, a 0.06 %
+difference, so the opening block really is dark and the stop was seated.
+
+**6.3 tight bracket: FAIL, as pre-registered.** The bracketed 400 ms dark (plan 0001) differs from the
+opening 400 ms rung (plan 0000) by 0.0237 DN/px of whole-frame level, against a 0.006 DN threshold and
+a 0.018 DN P0 baseline. The bracket is therefore not merely insufficient; it is worse than the
+baseline it was meant to beat.
+
+**Underlying cause, found while diagnosing 6.3** (details in
+[the black-reference amendment](2026-12-11-qc-black-reference.md)): the discriminating residual is not
+a whole-frame level but a per-Bayer-channel one. Two darks one minute apart differ by a row-parity
+offset of 132 DN on an 8044-pixel channel tile, while their all-channel totals agree to +4 DN. The
+offset is a per-batch state: eight exposure rungs of one ladder scatter over -62 to +71 DN without
+respect to signal or time, and the 52-minute P0 pair happened to agree better (-8 DN) than the
+one-minute P0b pair. No bracket and no frame count reduces it, because it is constant within a batch.
+
+**6.4 frame 1: reproduced.** The per-batch frame-1 offset is +0.090 DN at the darkest rung of plan
+0000, matching the P0 observation of up to +0.10 DN at 400 ms. The discard rule stands.
+
+**6.5 weak-band measurability: no claim is permitted.** Since 6.3 failed, section 6.4's own gate
+applies: neither weak-band outer wing may be called measurable. A null test run on the same estimator
+confirms this independently of the bracket - see section 4 of the black-reference amendment, which also
+withdraws two significance figures quoted from P0 earlier in the session.
+
+**Consequence for the remaining plans.** Plans 0002 and 0003 are being acquired as designed, but they
+can no longer be expected to rescue either weak-band wing: their 60-frame stacks reduce only the white
+term (36 DN to 10.6 DN on the 750 nm annulus) and leave the 100-160 DN per-batch channel offset
+untouched. They are still worth running, and are still run, because they measure whether that offset
+is really invariant across a 60-frame batch - the assumption the "more frames cannot help" prediction
+rests on - and because they carry the ISO pair and the frame-1 replication. Stopping them would leave
+that prediction untested.
+
+The mechanism that the data do support is averaging over batches rather than over frames; that is a
+design for a later, separately authorised session, not a change to this one.
