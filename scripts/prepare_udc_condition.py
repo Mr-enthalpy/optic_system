@@ -19,8 +19,13 @@ def prepare(config, output):
     sequence = config['sequence']
     if not sequence:
         raise ValueError('Empty sequence')
+    allowed_item_keys = {'role', 'wavelength_nm', 'exposures_us', 'iso',
+                         'module', 'block', 'data_partition'}
     plans = []
     for i, item in enumerate(sequence):
+        unknown = set(item) - allowed_item_keys
+        if unknown:
+            raise ValueError(f'Unknown sequence fields: {sorted(unknown)}')
         role, wave = item['role'], item['wavelength_nm']
         if role not in ('dark', 'preflight', 'anchor', 'development', 'screening', 'validation'):
             raise ValueError('Unknown observation role')
@@ -28,13 +33,17 @@ def prepare(config, output):
             raise ValueError('Only dark observations have no wavelength')
         if role != 'dark' and ((wave in reserved) != (role == 'validation')):
             raise ValueError('Reserved wavelengths cannot enter development/preflight/anchor/screening')
+        exposures = item.get('exposures_us', config['exposures_us'])
+        if not isinstance(exposures, list) or not exposures:
+            raise ValueError('exposures_us must be a nonempty list of positive integers')
+        iso = item.get('iso', config['iso'])
         plan = UDCCapturePlan(
             plan_id=f'{state}_{i:04d}_{role}', condition='dark' if role == 'dark' else 'point',
             source_description=f"{config['source_description']}; optical_state={state}; role={role}; "
                                'source_distance_mm records geometric path only, not a free-space conjugate; '
                                'preparation does not confirm the current physical condition',
-            display_state=config['display_state'], iso=config['iso'], raw_format='RAW_SENSOR', pair='none',
-            batches=tuple(UDCBatch(t, config['frames'], display='black') for t in config['exposures_us']),
+            display_state=config['display_state'], iso=iso, raw_format='RAW_SENSOR', pair='none',
+            batches=tuple(UDCBatch(t, config['frames'], display='black') for t in exposures),
             illumination=None if role == 'dark' else IlluminationSpec('monochromatic', wave, None),
             source_distance_mm=config['geometric_path_mm'], aperture_diameter_um=config['aperture_um'])
         UDCCapturePlan.from_dict(plan.to_dict())

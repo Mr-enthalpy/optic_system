@@ -20,6 +20,23 @@ def test_no_hardware_packet_order_and_no_overwrite(tmp_path):
     with pytest.raises(FileExistsError):prepare(config(),out)
 
 
+def test_per_item_exposures_and_iso_override_the_default(tmp_path):
+    c = config()
+    c['sequence'][1]['exposures_us'] = [400000]
+    c['sequence'][1]['iso'] = 1600
+    result = prepare(c, tmp_path/'per')
+    anchor = json.loads((tmp_path/'per'/result['entries'][1]['plan']).read_text())
+    assert [b['exposure_us'] for b in anchor['batches']] == [400000]
+    assert anchor['iso'] == 1600
+    assert [b['exposure_us'] for b in json.loads(
+        (tmp_path/'per'/result['entries'][2]['plan']).read_text())['batches']] == [100, 400]
+    for bad in ({'exposures_us': []}, {'exposures_us': [0]}, {'exposures_us': 400}, {'iso': 0}, {'unexpected': 1}):
+        c = config(); c['sequence'][1].update(bad)
+        with pytest.raises(ValueError):
+            prepare(c, tmp_path/'bad')
+        assert not (tmp_path/'bad').exists()
+
+
 def test_reserved_data_cannot_leak_into_preflight(tmp_path):
     c=config();c['sequence']=[dict(role='preflight',wavelength_nm=425)]
     with pytest.raises(ValueError,match='Reserved'):prepare(c,tmp_path/'bad')
