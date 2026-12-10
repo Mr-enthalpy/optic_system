@@ -1,5 +1,15 @@
 # 2026-11-30 PSF model contract for system B
 
+## 2026-12-11 amendment — instrument precision and residual attribution
+
+Infer the wavelength-dependent UDC observation operator at a declared reference incidence, field point and display state from repeated observations. Share the device geometry across repeats. Estimate acquisition-specific displacement, illumination and background only to the extent supported by independent records or repeated anchors. Changing incidence can change the optical response even after image registration. Preserve both the acquired coordinates and the registered comparison.
+
+The apparatus supplies an ordering of error sources. The patterned display, pinhole and OAP have manufactured geometry; the holder sets the phone's pose, and the source and bench alignment set the illumination delivered to it. For a common displacement between same-wavelength anchors, investigate pose first. Manufacturing precision supplies a stability prior; achievable operator precision must be demonstrated on held-out conditions. Repetition can reduce random uncertainty while leaving a shared bias or a flux-scale ambiguity intact.
+
+Apply the stopping rule to a named observable, domain and tolerance. If independent pose or source measurements predict its change on a held-out repeat within the predeclared repeatability band, assign that change to the measured intervention at that precision and stop adding device parameters for it. If the residual exceeds the band reproducibly, retain it for a discriminating control. If the control lacks resolution, record the unresolved contribution and its measurable bound where available. A pattern's asymmetry alone does not identify its origin.
+
+For B01–B10 the common position step is resolved; the holder is the leading mechanical explanation. The roughly 4% flux change in the moving aperture remains a separate observable. The [holder time control](2026-12-11-anchor-motion-time-control.md) specifies the image, tilt and platform-marker evidence for a mechanical attribution. Coincident motion can establish that the fixture moved; assigning a numerical fraction of the flux change to tilt requires an independently tested response to incidence.
+
 ## 2026-12-01 amendments — read before the original proposal
 
 The original contract below is preserved as a dated design proposal. The [current roadmap](../roadmap.md) specializes it into reduced-order lattice/structure-factor and coherent-propagation candidates, developed alongside metrology. The [handoff page](../psf-current-state.md) alone records implementation status. These amendments override conflicting statements below:
