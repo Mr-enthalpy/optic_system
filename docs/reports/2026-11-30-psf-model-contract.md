@@ -11,6 +11,36 @@ The original contract below is preserved as a dated design proposal. The [curren
 - Finite source angle, spectral averaging, pupil/propagation and native measurement response must have explicit assumptions. Intensity convolution/addition in the schematic below is conditional, not permission to discard coherent order cross terms. Avoid counting the same finite response twice.
 - T1/T2/T3 remain separate and unaccepted; numerical thresholds below remain proposals until justified and frozen in a concrete protocol. Publication, implementation or a successful synthetic check is not scientific admission.
 
+## 2026-12-11 amendment — what the P0b preflight does and does not hand the model
+
+The system B preflight sessions P0 and P0b are now closed and QC'd. Their result changes the model's
+**boundary conditions**, not its parameters, and it must be read before any fit is attempted. Evidence:
+[the black-reference amendment](2026-12-11-qc-black-reference.md) and the
+[P0b report](2026-12-11-oap-splitter-p0b-iso-and-frames.md) sections 7, 10, 11 and 12.
+
+- **400 and 750 nm cannot supply annulus boundary conditions.** The residual that limits them is a
+  per-Bayer-channel black offset common to a whole batch, not white noise: the dark-vs-dark null test
+  puts it at 0.0066-0.0097 DN/px at 400 nm on the annulus, 7-12x the 59-frame patch-level SEM of
+  0.0008-0.0010 DN/px. It is therefore not reducible by more frames in the same batch - a measured
+  result, not an assumption. At 750 nm the null totals are only 1-2x their own sector SEM, so that
+  residual is an upper limit rather than a detection.
+- **The weak-band wing value is reference-limited, and demonstrably so.** Using only dark references the
+  protocol already permits, the 750 nm channel totals move from 32 DN (mean absolute) to 235 DN - a
+  factor of seven - with two channels changing sign. No 400 or 750 nm outer-wing number may enter the
+  model as data: those two bands contribute core and order-position evidence only. This is a statement
+  about what the measurements can support, not a threshold to relax.
+- **The one supported remedy is many short batches, not many frames.** Averaging over batches of a few
+  frames each is the only mechanism the data point to; it is not authorised, not designed, and not
+  tested. Until it is, the weak-band annulus remains unmeasured.
+- **The spot coordinate is a per-session measurement.** P0b's five band centroids are a rigid
+  (-4.6, +0.7) px translation of P0's, invariant to 0.06 px within a band across exposures, while the
+  spectral peaks stay within 2 nm. Any ROI, annulus or model input must take its origin from the
+  session that produced the frames. P0's seed (1613, 841) is a P0-session fact, not a shared frame, and
+  pairing P0 with P0b pixels requires applying the offset explicitly.
+- **No parameter, tier or admission changes.** This adds and removes no model parameter, leaves T1/T2/T3
+  unaccepted, and does not touch the frozen 21-band `reconstruction` protocol. A model run that reports
+  a 400 or 750 nm outer wing as validated against these sessions would be misusing the evidence.
+
 ## Original proposal (read with amendments above)
 
 Status: **design contract only. No model was implemented, no parameter was
