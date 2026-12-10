@@ -371,3 +371,46 @@ any plan. It is recorded as a candidate, not scheduled.
 the signal ratio, so the "SNR unchanged" clause could not be evaluated. Both are fixed, and
 `p0b-check.json` now carries the ratio, the noise ratio, the SNR gain and the moved-pixel fractions.
 The pre-registered numeric band (13.5–17.5) is unchanged.
+
+## 10. Is the black offset really constant inside a 60-frame batch?
+
+P0b's remaining scientific value was to test the assumption behind "more frames cannot help": that the
+per-batch black offset is constant inside a batch. `within_batch.py` measures the observable half — the
+patch-level reference that `chref.py` subtracts — on the two 60-frame weak-band batches. The annulus half
+is the dark-vs-dark null test's job, because the corner patches cannot see the annulus.
+
+| batch | channel | frame-to-frame std (DN/px) | detrended std | drift over 59 frames | R² | SEM of the 59-frame mean |
+|---|---|---|---|---|---|---|
+| 0002 400 nm | ch0 | 0.00641 | 0.00589 | +0.0087 | 0.16 | 0.00083 |
+| | ch1 | 0.00645 | 0.00593 | +0.0087 | 0.16 | 0.00084 |
+| | ch2 | 0.00681 | 0.00670 | +0.0043 | 0.03 | 0.00089 |
+| | ch3 | 0.00682 | 0.00670 | +0.0044 | 0.03 | 0.00089 |
+| 0003 750 nm | ch0 | 0.00764 | 0.00686 | +0.0116 | 0.20 | 0.00100 |
+| | ch1 | 0.00789 | 0.00640 | +0.0158 | 0.34 | 0.00103 |
+| | ch2 | 0.00780 | 0.00774 | +0.0033 | 0.02 | 0.00102 |
+| | ch3 | 0.00750 | 0.00749 | −0.0014 | 0.00 | 0.00098 |
+
+Two things follow.
+
+**The patch reference is stable within a batch.** Detrending barely changes the scatter (0.0064 → 0.0059
+and so on) and the linear trend explains at most a third of the variance (R² ≤ 0.34, mostly ≤ 0.2), so the
+frame-to-frame motion is largely random rather than a drift. A 59-frame mean therefore has a patch-level
+SEM of **0.0008–0.0010 DN/px**, about eight times better than one frame. Within a batch, averaging does
+reduce patch-level black noise.
+
+**But the patch reference is not the annulus.** The dark-vs-dark null test puts the *annulus* residual at
+**0.0066–0.0097 DN/px** for the four 400 nm channels, and 0.0010–0.0041 DN/px at 750 nm (where the null
+totals are only 1–2× their own sector SEM, so 750 nm is an upper limit, not a detection). At 400 nm that
+residual is **7–12× the 59-frame patch SEM**, and it is a *between-batch* structure: two darks a minute
+apart carry different annulus levels that `chref.py` cannot see and a 60-frame mean cannot average away,
+because each batch carries one constant offset.
+
+So the assumption holds in the form that matters: **the 60-frame mean is limited by a batch-common annulus
+offset of ~0.01 DN/px at 400 nm, not by within-batch noise of ~0.001 DN/px.** Adding frames moves the
+second number and leaves the first. Reducing the first means averaging many short batches, which is the
+separately authorised design, not this session.
+
+A cross-check deliberately not used as the main number: the 0002 and 0003 batch means differ by
++0.018/+0.001/−0.050/−0.043 DN/px (mean |offset| 0.028). That is an upper bound rather than a black offset,
+because the two batches are different wavelengths and could carry a real diffuse background difference. The
+dark-vs-dark null test is the clean measurement and is the one quoted above.
