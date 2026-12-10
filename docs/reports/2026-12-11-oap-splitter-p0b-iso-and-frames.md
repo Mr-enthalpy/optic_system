@@ -1,9 +1,10 @@
 # P0b: ISO check and the weak-band frame budget
 
-Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0B`). Hardware: **executed 2026-12-11**
-(plans 0000–0008 archived; 0009 pending).
-Plan packet: `outputs/p0_oap_split_20261211` (10 plans, 264 frames, **~8.1 GiB**; the 4.12 GiB first
-quoted here was corrected in section 8).
+Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0B`). Hardware: **executed 2026-12-11**,
+all 10 plans 0000–0009 captured, archived and reverified (264 frames, 8.48 GB = 7.90 GiB on disk,
+63.7 min from the first opening-dark record to the last closing-dark record).
+Plan packet: `outputs/p0_oap_split_20261211` (10 plans, 264 frames, **~8.1 GiB** budgeted; the 4.12 GiB
+first quoted here was corrected in section 8, and the realised total is 7.90 GiB).
 Configuration: [`2026-12-11-oap-splitter-p0b.json`](2026-12-11-oap-splitter-p0b.json).
 Predecessor: [`2026-12-10-p0-oap-execution.md`](2026-12-10-p0-oap-execution.md).
 
@@ -202,7 +203,10 @@ reported as measured, including negative or null results.
 ## 7. Outcome of section 6 (written after the dark blocks were archived, mid-session)
 
 **6.1 darkness: pass.** Core-region sum at 800 us versus 400 ms is 28227.4 versus 28211.2 DN, a 0.06 %
-difference, so the opening block really is dark and the stop was seated.
+difference, so the opening block really is dark and the stop was seated. On the final estimator (patch
+referenced, frame 1 dropped, measured centre) the same comparison is -4.9 versus -2.2 DN, i.e. both
+rungs sit on zero; the closing block is dark on the same test at 400 ms (-14.5 DN core, no positive
+leak).
 
 **6.2 ISO pair: numeric pass, noise clause falsified.** Signal ratio 14.42, inside the pre-registered
 13.5–17.5 band, but the noise ratio is 5.53, so SNR improves by 2.6× rather than staying unchanged.
@@ -212,6 +216,14 @@ Section 9 gives the measurement and corrects section 1; no pre-registered criter
 opening 400 ms rung (plan 0000) by 0.0237 DN/px of whole-frame level, against a 0.006 DN threshold and
 a 0.018 DN P0 baseline. The bracket is therefore not merely insufficient; it is worse than the
 baseline it was meant to beat.
+
+The closing dark resolves why. Plan 0009 (about 57 min after the opening) reads +64.00781 DN, within
+0.0006 DN of the bracketed dark (0001, +64.00836) and 0.0231 DN above the opening (0000, +63.98470).
+Two darks spanning the whole session therefore agree with each other and both disagree with the first:
+the level **steps once between 0000 and 0001 and then holds** across the ~57 min that separate 0001 and
+0009. The tight bracket reproduced the later state but not the opening state it was meant to predict,
+which is still a failure of the bracketing idea, and it means a band acquired after the step must be
+referenced to the post-step darks rather than to the opening dark.
 
 **Underlying cause, found while diagnosing 6.3** (details in
 [the black-reference amendment](2026-12-11-qc-black-reference.md)): the discriminating residual is not
@@ -229,13 +241,23 @@ applies: neither weak-band outer wing may be called measurable. A null test run 
 confirms this independently of the bracket - see section 4 of the black-reference amendment, which also
 withdraws two significance figures quoted from P0 earlier in the session.
 
-**Consequence for the remaining plans.** Plans 0002 and 0003 are being acquired as designed, but they
-can no longer be expected to rescue either weak-band wing: their 60-frame stacks reduce only the white
-term (36 DN to 10.6 DN on the 750 nm annulus) and leave the 100-160 DN per-batch channel offset
-untouched. They are still worth running, and are still run, because they measure whether that offset
-is really invariant across a 60-frame batch - the assumption the "more frames cannot help" prediction
-rests on - and because they carry the ISO pair and the frame-1 replication. Stopping them would leave
-that prediction untested.
+The scale of the problem is best shown by how far the answer moves with the dark reference, using only
+references the protocol already permits (all three are dark plans at the same 400 ms rung). Taking the
+400 nm plan against the session mean of 0000/0001/0009 gives channel totals +95/+61/+149/+57 DN; against
+0001 alone it gives +61/+33/+149/+52; against 0000 alone +114/+110/+81/−15. At 750 nm the same choice
+moves the totals from **32 DN (mean |t|, reference 0001) to 235 DN (reference 0009), a factor of seven,
+and flips the sign of two channels**. A band whose measured energy depends this strongly on which legal
+dark is subtracted is reference-limited, not signal-limited, and cannot support a wing measurement.
+No reference is preferred here: the closing dark is as dark as the opening one (400 ms core −14.5 DN, no
+positive leak), and that is exactly why the ambiguity cannot be resolved within this session.
+
+**Consequence for the remaining plans.** Plans 0002 and 0003 were acquired as designed, but they cannot
+rescue either weak-band wing: their 60-frame stacks reduce only the white term (36 DN to 10.6 DN on the
+750 nm annulus) and leave the 100-160 DN per-batch channel offset untouched. They were still worth
+running, and were run, because they measure whether that offset is really invariant across a 60-frame
+batch - the assumption the "more frames cannot help" prediction rests on - and because they carry the ISO
+pair and the frame-1 replication. Section 10 reports that measurement: the patch reference is stable
+within a batch to 0.0009 DN/px, but the annulus is not, so the prediction holds in the form that matters.
 
 The mechanism that the data do support is averaging over batches rather than over frames; that is a
 design for a later, separately authorised session, not a change to this one.
@@ -414,3 +436,74 @@ A cross-check deliberately not used as the main number: the 0002 and 0003 batch 
 +0.018/+0.001/−0.050/−0.043 DN/px (mean |offset| 0.028). That is an upper bound rather than a black offset,
 because the two batches are different wavelengths and could carry a real diffuse background difference. The
 dark-vs-dark null test is the clean measurement and is the one quoted above.
+
+## 11. The spot moved on the sensor between P0 and P0b
+
+Re-seating the splitter and inserting/removing the stop is a mechanical intervention, so the band
+centroids cannot be carried over from P0. `center_check_p0b.py` measures them again on the P0b session:
+a 33x33 window around the P0 seed, the mean of the opening and closing darks at the same exposure
+subtracted, intensity-weighted centroid, frames 2..6 of the batch. It is run at every exposure each band
+has, so an exposure-dependent bias would appear as a trend inside a band.
+
+| band | exposure (us) | cx | cy | cx - P0 | cy - P0 | net DN |
+|---|---|---|---|---|---|---|
+| 400 | 400000 | 1608.943 | 841.900 | -3.74 | +0.51 | 2251 |
+| 750 | 400000 | 1608.226 | 842.277 | -4.70 | +0.53 | 2414 |
+| 550 | 800 | 1608.277 | 842.099 | -4.56 | +0.97 | 13034 |
+| 550 | 1200 | 1608.244 | 842.061 | -4.60 | +0.93 | 19535 |
+| 450 | 4800 | 1608.802 | 842.161 | -4.55 | +0.79 | 11100 |
+| 450 | 6400 | 1608.744 | 842.181 | -4.61 | +0.81 | 14546 |
+| 650 | 1600 | 1608.025 | 841.935 | -4.93 | +0.51 | 7060 |
+| 650 | 2000 | 1608.058 | 841.945 | -4.90 | +0.52 | 8941 |
+
+(P0 centres, from the P0 dataset `qc/diagnostic-*.json`: 400 (1612.68, 841.39), 450 (1613.35, 841.37),
+550 (1612.84, 841.13), 650 (1612.96, 841.43), 750 (1612.93, 841.75).)
+
+Two properties make this a hardware shift rather than a method artefact. Within a band the centroid is
+**exposure-invariant to 0.06 px** even where the two exposures differ by 50 % (550 and 450 nm) or the P0
+reference exposure differs by 4-16x (400 nm at 400 ms against P0's 102.4 ms, 550 at 800 us against P0's
+100 us) - an exposure-dependent bias would not stay constant while the exposure changes by that much.
+And the shift is the **same for all five bands**, from 400 to 750 nm: mean (-4.57, +0.69) px, spread
+1.20 px in x and 0.46 px in y. A rigid translation of the whole spot is what a mechanical re-seat
+produces; a change of dispersion would move the bands by different amounts and would also move the
+spectral peaks.
+
+The measured centre was then used as the annulus/capture origin in `p0b_check.py`, with P0's seed kept as
+a sensitivity run. **No verdict depends on the choice**:
+
+| quantity | measured centre (1608.41, 842.07) | P0 seed (1613, 841) |
+|---|---|---|
+| 6.2 ISO signal ratio | 14.418 | 14.483 |
+| 6.3 bracketed residual (DN) | 0.02366 | 0.02366 |
+| 6.3b null, 400 nm row parity (DN/px) | +0.00849 | +0.00821 |
+| 6.5 400 nm channel totals (DN) | +97/+59/+151/+54 | +95/+61/+149/+57 |
+| 6.5 750 nm channel totals (DN) | +118/+38/+119/+39 | +119/+42/+122/+43 |
+
+6.3 is unchanged because it is a whole-frame level and does not use the centre; the rest move by at most
+3 DN, far inside the sector errors. The correction is therefore recorded rather than argued about, and
+the primary JSON carries the measured centre.
+
+This matters beyond bookkeeping: the centroid is the coordinate origin for any ROI, annulus or model
+input taken from P0b, and **P0's 1613 is a P0-session fact, not a P0b fact**. Any later comparison that
+pairs P0 and P0b pixels must apply the offset instead of assuming a shared frame.
+
+## 12. Which QC scripts ran for P0b, and which did not apply
+
+`summary.py`, `reference_qc.py`, `center_check_p0b.py`, `p0b_check.py` (two centres),
+`within_batch.py` and `finalize_p0b.py` were run on the P0b archive. `reference_qc.py` re-confirms the
+plan-matched incident spectra: local peaks 398, 448, 551, 649 and 750 nm against nominal 400, 450, 550,
+650 and 750, all within 2 nm.
+
+`diagnostics.py` and `qc_roi.py` were **not** used for P0b. They are P0-era band diagnostics: `crop_stats`
+hard-codes a six-frame cube and its bootstrap assumes six frames per batch, and both scripts use plan 6
+as the second dark anchor, which in P0b is 650 nm, not a dark. Adapting them would either silently
+subsample the 60-frame weak-band batches to their first six frames or require rewriting the estimator, and
+P0's own outputs are already archived in the P0 dataset `qc/`. Their P0b information is carried by
+purpose-built equivalents instead: per-band centroid (`center_check_p0b.py`), incident spectrum
+(`reference_qc.py`), and per-channel core/annulus SNR, outer-wing totals and the dark-vs-dark null
+(`p0b_check.py`).
+
+`finalize_p0b.py` collects these into the dataset `qc/` directory, deliberately by whitelist rather than
+by glob, because the ops directory is shared with P0 and a glob would copy P0's derived files into the
+P0b record and mislabel them. The bracketing assertion still runs: every plan starts after the opening
+dark and ends before the closing dark.

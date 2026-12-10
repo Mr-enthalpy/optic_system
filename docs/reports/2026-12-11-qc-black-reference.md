@@ -134,6 +134,23 @@ A capture that could settle it would be repeated short band batches interleaved 
 rather than one long stack. That is a new design and needs its own authorisation; it is not a
 modification to be slipped into the running P0b session.
 
+**Addendum, written after P0b closed.** Two additions sharpen this section without changing it.
+
+1. *The invariance assumption was measured, not assumed.* `within_batch.py` on the two 60-frame
+   weak-band batches gives a per-channel patch reference with a frame-to-frame std of 0.0064-0.0079
+   DN/px, which detrending barely lowers (0.0059-0.0077) and a linear trend explains only up to R2
+   0.34: the motion is mostly random, and the 59-frame mean has a patch-level SEM of 0.0008-0.0010
+   DN/px. The patch reference is therefore genuinely constant inside a batch. The annulus is not: the
+   dark-vs-dark residual here (0.0066-0.0097 DN/px at 400 nm) is 7-12x that SEM and is a batch-common
+   structure, which is why the prediction above holds - adding frames improves the patch term and
+   leaves the batch offset.
+2. *The offset is a step, not a drift.* The P0b closing dark (0009, about 57 min after the opening)
+   agrees with the tight bracket (0001) to 0.0006 DN in whole-frame level and sits 0.0231 DN above the
+   opening dark (0000). So the 0000-vs-0001 disagreement that failed 6.3 is a single step between the
+   two opening darks that then persists, not a monotonic drift. The practical consequence is that a
+   band must be referenced to darks from its own post-step regime: a dark taken *before* the step
+   cannot be assumed to represent a band measured after it, however close in time the two are.
+
 ## 6. Consequence for the frozen protocol and the model
 
 - The P0 **QC numbers are not reopened**: QC sums per Bayer tile already, so its rates and SNRs are
@@ -150,4 +167,8 @@ modification to be slipped into the running P0b session.
 
 - `outputs/p0_oap_split_20261210_ops/chref.py` — per-channel reference, strided views, no full-frame masks.
 - `outputs/p0_oap_split_20261210_ops/validate_chref.py` → `chref-validation.json` — dark/dark and per-band tables.
-- Dark pairs used: P0 plans 0/6 (`P0_OAP_SPLIT_20261210_01`), P0b plans 0000/0001 (`P0_OAP_SPLIT_20261211_01`).
+- `outputs/p0_oap_split_20261210_ops/within_batch.py` → `within-batch-black.json` — within-batch patch stability on the 60-frame batches.
+- `outputs/p0_oap_split_20261210_ops/p0b_check.py` → `p0b-check.json` / `p0b-check-p0center.json` — the 6.x checks and the null test, at the measured and P0 centres.
+- `outputs/p0_oap_split_20261210_ops/center_check_p0b.py` → `center-check-p0b.json` — per-band centroid at every exposure.
+- Dark pairs used: P0 plans 0/6 (`P0_OAP_SPLIT_20261210_01`), P0b plans 0000/0001 and 0000/0009
+  (`P0_OAP_SPLIT_20261211_01`).
