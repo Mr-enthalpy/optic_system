@@ -25,10 +25,10 @@ The system B preflight sessions P0 and P0b are now closed and QC'd. Their result
   result, not an assumption. At 750 nm the null totals are only 1-2x their own sector SEM, so that
   residual is an upper limit rather than a detection.
 - **The weak-band wing value is reference-limited, and demonstrably so.** Using only dark references the
-  protocol already permits, the 750 nm channel totals move from 32 DN (mean absolute) to 235 DN - a
-  factor of seven - with two channels changing sign. No 400 or 750 nm outer-wing number may enter the
-  model as data: those two bands contribute core and order-position evidence only. This is a statement
-  about what the measurements can support, not a threshold to relax.
+  protocol already permits, the 750 nm mean absolute channel total moves from 32 DN to 235 DN - a factor
+  of seven - and two channels change sign. No 400 or 750 nm outer-wing number may enter the model as
+  data: those two bands contribute core and order-position evidence only. This is a statement about what
+  the measurements can support, not a threshold to relax.
 - **The one supported remedy is many short batches, not many frames.** Averaging over batches of a few
   frames each is the only mechanism the data point to; it is not authorised, not designed, and not
   tested. Until it is, the weak-band annulus remains unmeasured.
