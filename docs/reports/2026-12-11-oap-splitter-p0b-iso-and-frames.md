@@ -227,3 +227,68 @@ that prediction untested.
 
 The mechanism that the data do support is averaging over batches rather than over frames; that is a
 design for a later, separately authorised session, not a change to this one.
+
+## 8. Capture incident on plan 0004, and a corrected size budget
+
+**What happened.** At 2026-12-11T01:40:58 local the plan 0004 capture failed with
+`ADB export timed out; device identifier withheld, partial archive retained` after the phone had
+already produced batch 0 (six frames at 800 us). The remote `original_export.tar` stopped at
+10.4 MiB against an expected ~184 MiB, so the transfer stalled rather than merely running slowly:
+plans 0002 and 0003 had each moved 4.7 GiB of the same kind of data minutes earlier, and the host
+disk had 850 GB free throughout.
+
+**What was not lost.** The phone still held the run (`run_1796924307900_0125d06d`). A re-export of
+exactly that run with the same library call at 02:0x completed in **13.5 s at 13.6 MiB/s**, producing
+a complete 184.2 MiB archive with all six declared frames `dng_status=saved`, `requested_frames=6`,
+`requested_exposure_ns=800000`, `condition="point"`, `condition_verified=True`. So the failure was a
+transport stall, and the measured frames were never at risk.
+
+**Why the plan was re-run anyway.** Plan 0004 has two 6-frame batches (800 and 1200 us). The failure
+occurred inside batch 0, so batch 1 was never captured and the plan was incomplete by construction;
+recovery could not have produced the planned 12 frames. The plan was therefore re-captured from
+scratch through the normal path at 02:1x, and both the failed remote tree and the failed local tree
+(which held the already-acquired FieldSpec reference for that attempt) were renamed with an
+`.export-failed-20261211T0140Z` suffix and preserved, not deleted. The recovered batch-0 export is
+kept inside that same directory as `recovered_batch0_export/`; it is evidence, not part of the record.
+
+**Consequence for the record.** The failed attempt stays visible as a dated failure with its own
+`pipeline.json` and its own reference measurement. Nothing was rewritten to look like a clean run,
+and the re-captured plan carries its own reference.
+
+**The orphaned phone run is still on the device.** It is not deleted: deleting acquired frames needs
+an explicit instruction, and the phone has 96 GB free so there is no pressure to do so.
+
+**Corrected size budget.** The P0b plan estimated 4.12 GiB for 264 frames, i.e. 16 MB per frame,
+which is the size of the raw plane alone and ignores the DNG and the second copy inside the export
+tar. The measured figure is **30.7 MiB per frame** at every size that can be checked:
+
+| plan | frames | local payload | MiB/frame |
+|---|---|---|---|
+| 0000 dark | 48 | 1474 MiB | 30.7 |
+| 0001 dark | 6 | 184 MiB | 30.7 |
+| 0002 | 60 | 1833 MiB | 30.6 |
+| 0003 | 60 | 1833 MiB | 30.6 |
+| recovered 0004 batch 0 | 6 | 184.2 MiB (tar) | 30.7 |
+
+So P0b costs about **8.1 GiB**, not 4.12 GiB, and P0's own 8.81 GiB / 294 frames = 30.0 MiB per frame
+had already implied this. Any future budget built from the per-frame raw-plane size will
+underestimate by roughly 1.9x; this correction supersedes the 4.12 GiB figure quoted earlier in this
+note and in the session plan.
+
+### 8.1 What a retry actually requires
+
+Recorded because a re-run is not simply "call the same script again", and the first retry attempt
+failed for a local reason unrelated to the instrument:
+
+- `capture_one.py` refuses to start if the plan directory exists on either side, by design.
+- Its per-plan log files are opened with mode `xb`, so a leftover `-capture.log` / `-archive.log`
+  aborts the retry before any device is touched. The first retry attempt failed exactly there, with
+  `FileExistsError`, and no frame was lost.
+- `one_ref.py` reuses an existing `<plan>-ref-job.json` instead of acquiring a new reference. That is
+  the right behaviour here: the reference is a measurement of the source spectrum at the same
+  monochromator setting, taken with the fiber face open about ten minutes earlier, so the retry
+  reused that measurement rather than manufacturing a second one.
+
+So the retry procedure is: move the failed remote plan tree aside, move the failed local tree aside,
+move the stale per-plan logs aside, then run. Nothing is deleted, and every moved tree keeps a
+timestamped name.
