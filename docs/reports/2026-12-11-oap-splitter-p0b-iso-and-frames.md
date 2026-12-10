@@ -1,7 +1,9 @@
 # P0b: ISO check and the weak-band frame budget
 
-Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0B`). Hardware: **not executed**.
-Plan packet: `outputs/p0_oap_split_20261211` (10 plans, 264 frames, 4.12 GiB).
+Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0B`). Hardware: **executed 2026-12-11**
+(plans 0000–0008 archived; 0009 pending).
+Plan packet: `outputs/p0_oap_split_20261211` (10 plans, 264 frames, **~8.1 GiB**; the 4.12 GiB first
+quoted here was corrected in section 8).
 Configuration: [`2026-12-11-oap-splitter-p0b.json`](2026-12-11-oap-splitter-p0b.json).
 Predecessor: [`2026-12-10-p0-oap-execution.md`](2026-12-10-p0-oap-execution.md).
 
@@ -52,6 +54,12 @@ for one deliberate test pair, so the rejection is measured rather than argued:
 If RAW scales by ≈15.5 in DN and the noise scales with it, the gain reaches the sensor but does not
 improve SNR. If the ratio is ≈1, ISO does not reach the RAW stream at all, which is a stronger
 negative. Either outcome closes the question.
+
+> **Corrected by section 9.** The pair was measured, and it falsified the noise assumption behind this
+> decision: the signal scales by 14.4 but the noise by only 5.5, so SNR improves by 2.6×. The read-floor
+> table above was never measured in the weak bands and is outlier-inflated even where it was measured.
+> The decision to keep ISO 100 *for this session* still stands, for procedural and annulus reasons
+> explained in section 9, but the general claim that ISO cannot help is withdrawn.
 
 ## 2. The weak bands are not photon-limited at 60 frames
 
@@ -196,6 +204,10 @@ reported as measured, including negative or null results.
 **6.1 darkness: pass.** Core-region sum at 800 us versus 400 ms is 28227.4 versus 28211.2 DN, a 0.06 %
 difference, so the opening block really is dark and the stop was seated.
 
+**6.2 ISO pair: numeric pass, noise clause falsified.** Signal ratio 14.42, inside the pre-registered
+13.5–17.5 band, but the noise ratio is 5.53, so SNR improves by 2.6× rather than staying unchanged.
+Section 9 gives the measurement and corrects section 1; no pre-registered criterion is altered.
+
 **6.3 tight bracket: FAIL, as pre-registered.** The bracketed 400 ms dark (plan 0001) differs from the
 opening 400 ms rung (plan 0000) by 0.0237 DN/px of whole-frame level, against a 0.006 DN threshold and
 a 0.018 DN P0 baseline. The bracket is therefore not merely insufficient; it is worse than the
@@ -292,3 +304,70 @@ failed for a local reason unrelated to the instrument:
 So the retry procedure is: move the failed remote plan tree aside, move the failed local tree aside,
 move the stale per-plan logs aside, then run. Nothing is deleted, and every moved tree keeps a
 timestamped name.
+
+## 9. The ISO pair does not close ISO the way section 1 predicted
+
+Written after plans 0007 and 0008 were archived. This section corrects section 1; it changes no
+pre-registered criterion and no captured plan.
+
+**What was measured.** 400 nm, 102.4 ms, same PSF support, ISO 100 (plan 0007) versus ISO 1550
+(plan 0008):
+
+| quantity | ISO 100 | ISO 1550 | ratio |
+|---|---|---|---|
+| core signal above black | 1.131 DN | 16.319 DN | **14.42** |
+| far-field temporal noise (mean per-pixel std, four corners) | 0.385 DN | 2.129 DN | **5.53** |
+| corner pixels that moved at all between frames | 0.59 | 0.98 | — |
+
+The signal ratio is **14.42**, inside the pre-registered 13.5–17.5 band: the gain does reach the RAW
+stream. But the noise ratio is **5.53**, not 14.4, so **SNR improves by 2.6×**. The pre-registered
+outcome required the noise to scale with the signal ("SNR unchanged"); that clause is **falsified**.
+
+**Why it is falsified, and why section 1 was wrong.** At ISO 100 the 400 nm / 102.4 ms core is only
+**1.13 DN** above black, and most corner pixels are *exactly identical* from frame to frame — only 59 %
+moved at all. That is the signature of an image sitting on the quantisation floor. Analog gain lifts the
+same region to 16.3 DN and 98 % of the corner pixels move, so the gain buys SNR the ISO-100 image could
+not reach. This is precisely the benefit section 1 named and then dismissed.
+
+Section 1 dismissed it on the read-floor column (2.8–5.1 DN, "an order of magnitude above
+quantisation"). That column has two defects:
+
+1. **It was never measured in the weak bands.** `ptc.py` fits only rungs with mean signal in
+   (5, 900) DN. At 400 and 750 nm no rung reaches 5 DN — 0 of 7 are usable — so the fit says nothing
+   about either band. The 2.8–5.1 DN figure is from 550/450/650 nm only.
+2. **Even there it is outlier-inflated.** The fit uses the *mean* per-pixel variance, which hot pixels
+   and defects dominate. Refitting the same rungs on the *median* variance gives intercepts of
+   1.76 DN (550 nm), 0.00 DN (450 nm) and 0.14 DN (650 nm) — at or near the quantisation floor, not an
+   order of magnitude above it.
+
+So the premise "read noise sits an order of magnitude above quantisation, so there is no gain
+headroom" was not supported by the data it cited. **The claim that ISO is rejected as a lever is
+withdrawn as stated.** ISO 1550 does improve SNR, by 2.6×, at the exposure the weak bands are measured
+with.
+
+**What this does not change.** It does not make either weak-band wing measurable, and it does not
+change the verdict of 6.5. The weak-band limit is the per-Bayer-channel black structure of
+~100–160 DN per 8044-pixel tile described in section 2 and the black-reference amendment: constant
+within a batch, and much larger than the quantisation floor the ISO gain acts on. The 60-frame annulus
+signal is already hundreds of DN, so lifting the core out of quantisation does not touch the structure
+that hides the wing. ISO and the black offset are different problems.
+
+**Why keeping ISO 100 for this session was still right.** Pre-registration forbids a mid-run change, so
+the pair could not be allowed to alter the remaining plans even had it looked favourable. And the
+annulus is black-limited, not quantisation-limited, so ISO would not have rescued the weak bands anyway.
+What is withdrawn is the *general* claim and the table it rested on, not the choice made for this
+session.
+
+**One open, testable question.** The far-field black level is essentially unchanged by ISO
+(63.97 vs 64.02 DN). If the per-batch black structure is likewise added *after* the gain, then
+amplifying the signal 14× would shrink its *relative* effect by 14×, which would be a real route to the
+weak bands. That is a hypothesis, not a measurement: nothing here shows how the black structure behaves
+under gain. It would need its own authorised comparison — 400 nm at 400 ms, ISO 100 versus ISO 1550,
+same dark, both weak-band annuli, and the 6.3b null test repeated at ISO 1550 — before it could change
+any plan. It is recorded as a candidate, not scheduled.
+
+**Recorded action.** The 6.2 check in `p0b_check.py` had two faults: it selected plan 0002 (400 nm at
+400 ms) instead of 0007, so it printed "not archived yet" after the pair existed; and it tested only
+the signal ratio, so the "SNR unchanged" clause could not be evaluated. Both are fixed, and
+`p0b-check.json` now carries the ratio, the noise ratio, the SNR gain and the moved-pixel fractions.
+The pre-registered numeric band (13.5–17.5) is unchanged.
