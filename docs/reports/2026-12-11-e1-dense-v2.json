@@ -1,0 +1,1814 @@
+{
+  "schema_version": 1,
+  "optical_state_id": "G0_OAP_SPLIT_DENSE_V2",
+  "protocol_id": "E1-DENSE-v2-20261211",
+  "hardware_authorized": false,
+  "field_binding_complete": true,
+  "source_description": "LBTEK PS05-50H, 50 um; aperture to OAP incidence point 105 mm; same point to splitting plane 200 mm and via that plane to phone UDC outer screen 745 mm. T to tilted Axon 20 to separate ghost and main PSF; R to centered bare fiber, axis parallel to reflected beam, facet 10 mm from splitting plane. Common dark: opaque stop before pinhole.",
+  "geometric_path_mm": 850,
+  "aperture_um": 50,
+  "display_state": "Fixed black; operator must record actual display and environment at preflight",
+  "iso": 100,
+  "frames": 6,
+  "exposures_us": [
+    400000
+  ],
+  "reserved_wavelengths_nm": [
+    425,
+    475,
+    525,
+    575,
+    625,
+    675,
+    725
+  ],
+  "sequence": [
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B01",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-forward",
+      "block": "B01",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 450,
+      "module": "E1a-forward",
+      "block": "B01",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B01",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B02",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-forward",
+      "block": "B02",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 650,
+      "module": "E1a-forward",
+      "block": "B02",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B02",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B03",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-forward",
+      "block": "B03",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 500,
+      "module": "E1a-forward",
+      "block": "B03",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B03",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B04",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-forward",
+      "block": "B04",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 600,
+      "module": "E1a-forward",
+      "block": "B04",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B04",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B05",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-forward",
+      "block": "B05",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-forward",
+      "block": "B05",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B06",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-reverse",
+      "block": "B06",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 600,
+      "module": "E1a-reverse",
+      "block": "B06",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B06",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B07",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-reverse",
+      "block": "B07",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 500,
+      "module": "E1a-reverse",
+      "block": "B07",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B07",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B08",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-reverse",
+      "block": "B08",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 650,
+      "module": "E1a-reverse",
+      "block": "B08",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B08",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B09",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-reverse",
+      "block": "B09",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 450,
+      "module": "E1a-reverse",
+      "block": "B09",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B09",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B10",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "E1a-reverse",
+      "block": "B10",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "E1a-reverse",
+      "block": "B10",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B11",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B11",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "dense",
+      "block": "B11",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B11",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B12",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 405,
+      "module": "dense",
+      "block": "B12",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 410,
+      "module": "dense",
+      "block": "B12",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B12",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B13",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B13",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 415,
+      "module": "dense",
+      "block": "B13",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B13",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B14",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 420,
+      "module": "dense",
+      "block": "B14",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 425,
+      "module": "dense",
+      "block": "B14",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B14",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B15",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B15",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 430,
+      "module": "dense",
+      "block": "B15",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B15",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B16",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 435,
+      "module": "dense",
+      "block": "B16",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 440,
+      "module": "dense",
+      "block": "B16",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B16",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B17",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "weak-repeat",
+      "block": "B17",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "weak-repeat",
+      "block": "B17",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B17",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B18",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B18",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 445,
+      "module": "dense",
+      "block": "B18",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B18",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B19",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 450,
+      "module": "dense",
+      "block": "B19",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 455,
+      "module": "dense",
+      "block": "B19",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B19",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B20",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B20",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 460,
+      "module": "dense",
+      "block": "B20",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B20",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B21",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 465,
+      "module": "dense",
+      "block": "B21",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 470,
+      "module": "dense",
+      "block": "B21",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B21",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B22",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B22",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 475,
+      "module": "dense",
+      "block": "B22",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B22",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B23",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 480,
+      "module": "dense",
+      "block": "B23",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 485,
+      "module": "dense",
+      "block": "B23",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B23",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B24",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B24",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 490,
+      "module": "dense",
+      "block": "B24",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B24",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B25",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 495,
+      "module": "dense",
+      "block": "B25",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 500,
+      "module": "dense",
+      "block": "B25",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B25",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B26",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "weak-repeat",
+      "block": "B26",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "weak-repeat",
+      "block": "B26",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B26",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B27",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B27",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 505,
+      "module": "dense",
+      "block": "B27",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B27",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B28",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 510,
+      "module": "dense",
+      "block": "B28",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 515,
+      "module": "dense",
+      "block": "B28",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B28",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B29",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B29",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 520,
+      "module": "dense",
+      "block": "B29",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B29",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B30",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 525,
+      "module": "dense",
+      "block": "B30",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 530,
+      "module": "dense",
+      "block": "B30",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B30",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B31",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B31",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 535,
+      "module": "dense",
+      "block": "B31",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B31",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B32",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 540,
+      "module": "dense",
+      "block": "B32",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 545,
+      "module": "dense",
+      "block": "B32",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B32",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B33",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B33",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B33",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B33",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B34",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 555,
+      "module": "dense",
+      "block": "B34",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 560,
+      "module": "dense",
+      "block": "B34",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B34",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B35",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "weak-repeat",
+      "block": "B35",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "weak-repeat",
+      "block": "B35",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B35",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B36",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B36",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 565,
+      "module": "dense",
+      "block": "B36",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B36",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B37",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 570,
+      "module": "dense",
+      "block": "B37",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 575,
+      "module": "dense",
+      "block": "B37",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B37",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B38",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B38",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 580,
+      "module": "dense",
+      "block": "B38",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B38",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B39",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 585,
+      "module": "dense",
+      "block": "B39",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 590,
+      "module": "dense",
+      "block": "B39",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B39",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B40",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B40",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 595,
+      "module": "dense",
+      "block": "B40",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B40",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B41",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 600,
+      "module": "dense",
+      "block": "B41",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 605,
+      "module": "dense",
+      "block": "B41",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B41",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B42",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B42",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 610,
+      "module": "dense",
+      "block": "B42",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B42",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B43",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 615,
+      "module": "dense",
+      "block": "B43",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 620,
+      "module": "dense",
+      "block": "B43",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B43",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B44",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "weak-repeat",
+      "block": "B44",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "weak-repeat",
+      "block": "B44",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B44",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B45",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B45",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 625,
+      "module": "dense",
+      "block": "B45",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B45",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B46",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 630,
+      "module": "dense",
+      "block": "B46",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 635,
+      "module": "dense",
+      "block": "B46",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B46",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B47",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B47",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 640,
+      "module": "dense",
+      "block": "B47",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B47",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B48",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 645,
+      "module": "dense",
+      "block": "B48",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 650,
+      "module": "dense",
+      "block": "B48",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B48",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B49",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B49",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 655,
+      "module": "dense",
+      "block": "B49",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B49",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B50",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 660,
+      "module": "dense",
+      "block": "B50",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 665,
+      "module": "dense",
+      "block": "B50",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B50",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B51",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B51",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 670,
+      "module": "dense",
+      "block": "B51",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B51",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B52",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 675,
+      "module": "dense",
+      "block": "B52",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 680,
+      "module": "dense",
+      "block": "B52",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B52",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B53",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "weak-repeat",
+      "block": "B53",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "weak-repeat",
+      "block": "B53",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B53",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B54",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B54",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 685,
+      "module": "dense",
+      "block": "B54",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B54",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B55",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 690,
+      "module": "dense",
+      "block": "B55",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 695,
+      "module": "dense",
+      "block": "B55",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B55",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B56",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B56",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 700,
+      "module": "dense",
+      "block": "B56",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B56",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B57",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 705,
+      "module": "dense",
+      "block": "B57",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 710,
+      "module": "dense",
+      "block": "B57",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B57",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B58",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B58",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 715,
+      "module": "dense",
+      "block": "B58",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B58",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B59",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 720,
+      "module": "dense",
+      "block": "B59",
+      "data_partition": "development"
+    },
+    {
+      "role": "validation",
+      "wavelength_nm": 725,
+      "module": "dense",
+      "block": "B59",
+      "data_partition": "sealed_validation"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B59",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B60",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B60",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 730,
+      "module": "dense",
+      "block": "B60",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B60",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B61",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 735,
+      "module": "dense",
+      "block": "B61",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 740,
+      "module": "dense",
+      "block": "B61",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B61",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B62",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "weak-repeat",
+      "block": "B62",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 400,
+      "module": "weak-repeat",
+      "block": "B62",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "weak-repeat",
+      "block": "B62",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B63",
+      "data_partition": "development"
+    },
+    {
+      "role": "anchor",
+      "wavelength_nm": 550,
+      "module": "dense",
+      "block": "B63",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 745,
+      "module": "dense",
+      "block": "B63",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B63",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B64",
+      "data_partition": "development"
+    },
+    {
+      "role": "development",
+      "wavelength_nm": 750,
+      "module": "dense",
+      "block": "B64",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "dense",
+      "block": "B64",
+      "data_partition": "development"
+    }
+  ],
+  "field_record": {
+    "pinhole_model": "LBTEK PS05-50H",
+    "aperture_source": "operator-confirmed model and nominal diameter",
+    "reported_mm": {
+      "pinhole_to_oap": 105,
+      "oap_to_splitter": 200,
+      "oap_to_phone": 745,
+      "splitter_to_fieldspec_inlet": 10
+    },
+    "phone_port": "T",
+    "fieldspec_port": "R",
+    "shared_dark": "opaque stop before pinhole",
+    "endpoint_notes": "Distances follow the beam between the aperture, OAP incidence point, splitting plane, UDC screen surface and bare-fiber facet.",
+    "phone_mount_and_display": "Tilted intentionally for ghost separation. Fixed black planned. Mount has no mechanical angle readout. Log phone level and ghost-minus-main displacement during authorized preflight.",
+    "fieldspec_mount_and_coupling": "Bare fiber centered on reflected beam, longitudinal axis parallel to beam."
+  }
+}
