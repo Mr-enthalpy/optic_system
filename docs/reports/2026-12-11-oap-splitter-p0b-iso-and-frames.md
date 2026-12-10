@@ -135,3 +135,58 @@ and 4.12 GiB.
   startup banner that had polluted the file was stripped and the polluted copy kept as
   `phone-inventory.json.banner-polluted.bak`).
 - `outputs/p0_oap_split_20261211/preparation.json` (deterministic packet manifest).
+
+## 6. Pre-registered runbook and acceptance criteria
+
+Written before any P0b frame was captured. Nothing below may be changed once results exist.
+
+### 6.1 Stop choreography
+
+| step | action | plans |
+|---|---|---|
+| 1 | stop inserted before the pinhole | 0000, 0001 |
+| 2 | stop removed | 0002–0008 |
+| 3 | stop inserted again | 0009 |
+
+The plan packet validates frame counts and archive integrity but **not** darkness. So after 0000
+the 400 ms batch is checked against the 800 µs batch in the PSF support: a bright difference means
+the stop was not in place and the block is invalid, not merely unusable.
+
+### 6.2 P0b-1: does ISO reach the RAW stream?
+
+Compare 0007 (ISO 100) and 0008 (ISO 1550) at 400 nm, 102.4 ms, using the same PSF support.
+
+- ratio 15.5 ± 2 with noise scaled by the same factor → gain reaches RAW, SNR unchanged; ISO closed
+  as a lever, negative.
+- ratio 1.0 ± 0.1 → the RAW stream ignores ISO; ISO closed, more strongly negative.
+- anything else → record as unexplained and do not use ISO.
+
+Pass/fail here does not gate the frame-count result.
+
+### 6.3 P0b-2: does a tight dark bracket reduce the per-batch offset?
+
+The 400 nm stack (0002) is bracketed by 0001 (400 ms dark, minutes before) and by 0009's 400 ms
+rung (tens of minutes after). The 750 nm stack (0003) is bracketed only by distant blocks and is
+the control.
+
+Measured quantity: the whole-frame black offset at 400 ms, estimated from six signal-free patches,
+as the difference between the bracketed dark and the opening dark block.
+
+- P0 baseline offset between two darks 52 min apart: **0.018 DN**.
+- pre-registered pass: bracketed residual **< 0.006 DN** (3× better), with the 750 nm control
+  expected to stay near 0.018 DN. If both fall together, the improvement is session-wide rather
+  than a bracket effect, and that must be stated as such.
+
+### 6.4 P0b-3: does frame 1 stay out of the mean?
+
+Recompute the frame-1-minus-rest offset per batch on the new data. It must reproduce the P0 sign
+and magnitude scale (up to +0.10 DN at 400 ms). If the new batches show no first-frame anomaly, the
+P0 observation was session-specific and the discard rule is relaxed only with that evidence.
+
+### 6.5 P0b-4: is the 400 nm outer wing measurable?
+
+Reported per Bayer channel. No claim of measurability is allowed unless 6.3 passes, because the
+outer-wing signal (~0.02–0.05 DN/px) is below the unbracketed reference error. If 6.3 passes, the
+60-frame white term (5.6 DN per 8044 px tile) sets the quoted uncertainty and the per-channel SNR is
+reported as measured, including negative or null results.
+
