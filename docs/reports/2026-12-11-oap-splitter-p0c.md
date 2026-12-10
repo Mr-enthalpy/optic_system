@@ -1,7 +1,9 @@
 # P0c: one dark set, two questions, immediately before the dense scan
 
-Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0C`). Status: **pre-registered; capture
-not yet executed.** Nothing in sections 2-6 may be changed once the first frame exists.
+Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0C`). Status: **pre-registered, captured,
+QC'd.** Sections 2-6 are the pre-registration as committed before the first frame (`d446bdc`, `294c3f9`)
+and were not changed afterwards; sections 7-11 record what happened and are the result. Nothing in
+sections 2-6 may be changed once the first frame exists.
 
 Configuration: [`2026-12-11-oap-splitter-p0c.json`](2026-12-11-oap-splitter-p0c.json).
 Predecessors: [P0b](2026-12-11-oap-splitter-p0b-iso-and-frames.md),
@@ -155,5 +157,269 @@ section is lowered after looking at the data.
 
 ## 7. Execution record
 
-To be completed after the capture: actual start/end, per-plan sizes, the gate results of section 4.3,
-and whether any cycle was invalidated.
+### 7.1 What was captured
+
+All 32 pre-registered plans, in the pre-registered order, on 2026-12-11 local time (the archive
+timestamps are UTC and fall on 2026-12-10).
+
+| item | value |
+|---|---|
+| first frame | 2026-12-10T18:32:17Z |
+| last frame | 2026-12-10T20:19:07Z |
+| wall clock, first frame to last | **106.8 min** (budget 55-70 min; see 7.3) |
+| plans | 32 (`0000`-`0031`), all `hardware_authorized=true` |
+| frames | 192, six per block, frame 1 discarded as pre-registered |
+| bytes | 193 146 880 per plan, every plan identical; **6 180 700 160 total = 5.76 GiB** |
+| stop operations | 16, one remove and one insert per cycle |
+| reference spectra | 32, one per plan |
+| archive | `E:/datasets/axon20/development/P0_OAP_SPLIT_20261211_02/` (32 plan dirs) and the same set on the capture host |
+| verification | 32 plan audits, 32 per-plan `sha256` receipts, all `verified=true`; the packet was uploaded separately and its 33 files byte-checked |
+
+Per-block audit facts: every plan reports `actual_isos` equal to its requested ISO, six frames, and one
+batch. The largest `peak_saturated_fraction` in the session is **3.75e-07** (plan `0022`), so the
+saturation guard of section 4.2 passes by four orders of magnitude and the ISO 1550 half is usable.
+
+The reference arm was stable for the whole run: the 400 nm bin of the FieldSpec instrument signal moved
+from 1737.61 to 1736.32 counts (**-0.074 %**), the 700 nm bin from 1719.12 to 1717.73 (**-0.080 %**), both
+monotone in plan order. The 400 nm centroid stayed at 396.2 nm with a 7.0 nm peak-to-peak spread. This
+matters only because it rules out source drift as a cause of the block-to-block changes below; it is not
+a calibrated radiometric monitor and the service still reports `CALIBRATION_INVALID (EXPIRED)`.
+
+### 7.2 The per-block gates, and the one block that failed
+
+Section 4.3 gates were applied before any analysis: a dark block must have `|core sum| < 50 DN`, a band
+block must exceed its own adjacent dark by at least 100 DN. The adjacent dark of the ISO 1550 band block
+is the dark that *closes* its own cycle (`4k+3`), not the nearest preceding dark, because that is the
+block the pre-registration paired it with.
+
+| plan | role | ISO | core sum (DN) | peak | gate |
+|---|---|---|---|---|---|
+| 0000 | dark | 100 | -6.6 | 83 | PASS |
+| 0001 | band | 100 | +1852.4 | 131 | PASS |
+| 0002 | band | 1550 | +27714.4 | 895 | PASS |
+| 0003 | dark | 1550 | +9.2 | 91 | PASS |
+| 0004 | dark | 100 | +3.8 | 83 | PASS |
+| 0005 | band | 100 | +1935.8 | 135 | PASS |
+| 0006 | band | 1550 | +28811.8 | 974 | PASS |
+| 0007 | dark | 1550 | +19.6 | 91 | PASS |
+| 0008 | dark | 100 | -2.8 | 83 | PASS |
+| 0009 | band | 100 | +1939.8 | 135 | PASS |
+| 0010 | band | 1550 | +28449.0 | 938 | PASS |
+| 0011 | dark | 1550 | +41.0 | 90 | PASS |
+| 0012 | dark | 100 | +6.2 | 83 | PASS |
+| 0013 | band | 100 | +2022.6 | 144 | PASS |
+| 0014 | band | 1550 | +29512.4 | 1023 | PASS |
+| 0015 | dark | 1550 | +7.2 | 92 | PASS |
+| 0016 | dark | 100 | -7.0 | 83 | PASS |
+| 0017 | band | 100 | +2034.2 | 146 | PASS |
+| 0018 | band | 1550 | +29636.6 | 1023 | PASS |
+| 0019 | dark | 1550 | +32.0 | 91 | PASS |
+| 0020 | dark | 100 | +20.6 | 83 | PASS |
+| 0021 | band | 100 | +2028.4 | 143 | PASS |
+| 0022 | band | 1550 | +29363.8 | 1023 | PASS |
+| **0023** | **dark** | **1550** | **-52.8** | **91** | **FAIL** |
+| 0024 | dark | 100 | -8.0 | 83 | PASS |
+| 0025 | band | 100 | +1983.4 | 135 | PASS |
+| 0026 | band | 1550 | +29560.4 | 1023 | PASS |
+| 0027 | dark | 1550 | -23.6 | 89 | PASS |
+| 0028 | dark | 100 | -33.8 | 83 | PASS |
+| 0029 | band | 100 | +1979.6 | 135 | PASS |
+| 0030 | band | 1550 | +29802.6 | 1023 | PASS |
+| 0031 | dark | 1550 | -28.2 | 90 | PASS |
+
+31 of 32 blocks pass. The single failure is plan `0023`, the ISO 1550 dark that closes cycle 5, at
+**-52.8 DN** against a 50 DN gate: a 2.8 DN miss, and negative, i.e. the black level *drooped* rather
+than leaked light. Its own peak is 91 DN, the same as the other ISO 1550 darks, so it is not a stray
+bright frame.
+
+Per section 4.3 that invalidates the whole of cycle 5 (`0020`-`0023`) for both arms. The cycle was
+**not** re-shot and the session was **not** extended: a failure is a result. Everything below therefore
+uses **N = 7** (cycles 0, 1, 2, 3, 4, 6, 7) and divides the per-channel batch scatter by `sqrt(7)`
+instead of `sqrt(8)`. **The 25 DN threshold is unchanged**; only the divisor moved, because the
+pre-registration ties the threshold to what eight independent batches were predicted to give and the
+measured scatter is the input to that prediction, not the criterion.
+
+### 7.3 Deviations from the pre-registration
+
+1. **N = 8 → N = 7**, forced by the `0023` gate failure, applied exactly as section 4.3 prescribes.
+   Reported, not hidden.
+2. **Wall clock 106.8 min against a 55-70 min budget.** The budget had already been raised from 45-55
+   to 55-70 min in `294c3f9` before the run, by counting the 5.8 GiB export, the 32 reference spectra and
+   the 16 swaps; it was still short by a factor of ~1.5. The measured cost is **3.3 min per plan**
+   (32 plans, 192 frames), not the 1.9 min that a bare 60-frame burst implies, because every plan carries
+   its own reference spectrum, audit and verified export. No scientific result depends on this, but the
+   dense-scan budget must be built from 3.3 min/plan, not from a burst rate.
+3. **The gate tool initially looked backwards.** `p0c_gate.py` first took the ISO 1550 band's adjacent
+   dark to be the nearest preceding dark (`4k+1`) rather than the dark closing its own cycle (`4k+3`).
+   That was corrected before the run reported here. No verdict can change: the only block whose
+   comparison moves is `0022`, whose margin over either candidate dark is >27 000 DN against a 100 DN
+   gate.
+4. **4.1's "computed twice" is degenerate in this design.** Each cycle holds exactly one ISO 100 band
+   block and one ISO 100 dark block, so `mean(band) - mean(adjacent darks)` and
+   `mean(band) - mean(all darks)` are algebraically the same number (they agree to 1e-14 DN). The
+   pre-registered comparison `|S_mean - S_single|` is therefore vacuous as a mean-level check; the
+   quantity actually reported below is the per-cycle `|S_adjacent - S_multibatch|`, which is the
+   meaningful version and is what section 4.1 was after.
+
+## 8. P0c-1: the batch-common offset does average down
+
+All values are per Bayer channel on the 400 nm annulus (48-112 px from the session centre
+(1607.731, 841.060)), per-channel in-frame corner reference, frames 2-6, N = 7.
+
+| channel | s (DN) | SEM = s/√7 | S(100) (DN) | band SEM | combined SEM | σ | DN/px | conservative σ | null max (DN) | S / null max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 B | 50.1 | **19.0** | +86.4 | 14.2 | 23.7 | **3.65** | 0.01075 | 3.22 | 72.1 | 1.20 |
+| 1 G | 31.5 | **11.9** | +88.4 | 20.7 | 23.9 | **3.70** | 0.01099 | 3.70 | 55.5 | 1.59 |
+| 2 G | 32.2 | **12.2** | +56.4 | 22.8 | 25.9 | **2.18** | 0.00701 | 2.18 | 47.8 | 1.18 |
+| 3 R | 39.5 | **14.9** | +14.5 | 18.0 | 23.4 | **0.62** | 0.00180 | 0.62 | 61.7 | 0.24 |
+
+**4.1 PASSES on its pre-registered criterion in all four channels** (SEM ≤ 25 DN). The per-batch
+scatter `s` = 50.1 / 31.5 / 32.2 / 39.5 DN is consistent with the ~45 DN that the P0 eight-rung ladder
+suggested, so the batch-to-batch behaviour is reproducible between sessions. The "conservative σ"
+column replaces the combined SEM with the larger of it and the null-hypothesis prediction
+`s·sqrt(2/7)`; only channel 0 moves, from 3.65σ to 3.22σ.
+
+Two things must be said with the PASS.
+
+**First, PASS buys precision, not a measured wing.** The last two columns are the same estimator applied
+to the session's own darks: all 35 4|3 splits of the seven ISO 100 dark levels give maximum |difference|
+72.1 / 55.5 / 47.8 / 61.7 DN. So the 400 nm annulus signal is only **1.2-1.6x** the largest excursion that
+the same darks produce when nothing illuminates them, in the three channels that reach 2σ, and **0.24x**
+in channel 3. Section 5 already says a PASS does not establish that the wing is a real optical signal;
+this is the number that makes that sentence concrete. Averaging over batches demonstrably reduces the
+*random* error, and it does not demonstrably separate the wing from a structured residual of comparable
+size. Channel 3 (R) is not measurable at 400 nm on this evidence at all.
+
+**Second, the adjacent dark is a better reference than the design predicted.** Per-cycle
+`|S_adjacent - S_multibatch|` is 37.9 / 27.2 / 23.9 / 30.2 DN, below the predicted
+`s·sqrt(1+1/8)` = 53.6 / 33.7 / 34.5 / 42.2 DN in every channel. An adjacent dark inside the same cycle
+therefore shares part of the offset with its band block. That is the opposite of a reason to drop the
+adjacent dark, and it means a multi-batch mean and an adjacent dark are not independent estimates of the
+same thing.
+
+**Mechanism note, from the audit record.** The whole-frame batch mean (frames 2-6) varies across the 16
+dark blocks by only **0.148 DN** peak to peak, while a single channel's annulus level moves by up to
+~150 DN between cycles. One 8041-pixel channel tile moving 150 DN contributes 0.151 DN to the mean of
+7.99 M pixels, so the two observations are quantitatively consistent: the "batch-common offset" is not a
+global pedestal, it is a spatially structured (net-zero or near-net-zero) black pattern that the corner
+patches cannot see. This is a consistency check, not a new criterion, but it explains why neither more
+frames nor a whole-frame black model can remove it. Frame 1 remains excluded as pre-registered; on the
+whole-frame mean it sits +0.021 DN (band) and +0.013 DN (dark) above the rest of its batch, and the
+within-batch peak-to-peak is 0.056 DN on average.
+
+**Robustness to the centre.** Recomputing S with the P0b centre (1608.41, 842.07) gives
++84.2 / +86.9 / +59.3 / +14.7 DN at 3.59 / 3.73 / 2.32 / 0.66σ; using each cycle's own measured centre
+gives +86.5 / +89.1 / +57.9 / +16.3 DN at 3.68 / 3.75 / 2.29 / 0.72σ. All three pass 4.1 and no verdict
+depends on the choice.
+
+## 9. P0c-2: the black level moves with ISO, so the post-gain reading fails
+
+Section 4.2 is read twice. `dD = L(D1550)_k - L(D100)_k` is the intra-cycle pair, where light fell on the
+phone between the two dark blocks. `dD' = L(D100)_{k+1} - L(D1550)_k` is the cycle boundary, where the
+stop never moved and no light was present between the two blocks. The second pair isolates ISO; the
+first conflates ISO with light history. Both are reported because the pre-registration named only the
+first, and the boundary pair is the stronger test of the same question.
+
+| channel | mean dD (DN) | SEM | mean dD′ (DN) | SEM | n | light history dD+dD′ | \|dD\|/S(100) | post-gain |
+|---|---|---|---|---|---|---|---|---|
+| 0 B | **+298.0** | 41.8 | **-304.5** | 32.0 | 5 | -6.5 | 3.4x | **FAIL** |
+| 1 G | **-120.7** | 62.9 | **+126.7** | 74.9 | 5 | +6.0 | 1.4x | **FAIL** |
+| 2 G | **-171.2** | 26.5 | **+174.2** | 31.2 | 5 | +3.0 | 3.0x | **FAIL** |
+| 3 R | **+255.7** | 34.0 | **-277.9** | 29.0 | 5 | -22.2 | 17.6x | **FAIL** |
+
+**All four channels fail, on both readings.** The mean shift is 4.8-12.2x the 25 DN gate, and the SEM of
+`dD` is itself above 25 DN in every channel (26.5-74.9), so the failure is not marginal in either
+statistic. `dD'` has n = 5 rather than 7 because cycle 5 is invalid and cycle 7 has no successor.
+
+The two readings have opposite signs and nearly equal magnitudes, so their sum - the change from one
+cycle's ISO 100 dark to the next cycle's, with light having fallen in between - is small:
+-6.5 / +6.0 / +3.0 / -22.2 DN. **Light history is therefore not what moves `dD`; the ISO change is.**
+The shift is structured rather than random: the blue (channel 0) and red (channel 3) tiles move
+together, and the two green tiles move together, with the green shift in the opposite direction. That is
+a CFA-role-dependent black level, which is a plausible sensor behaviour and not a measurement artefact
+of the kind a random offset would produce.
+
+Consequences, stated exactly as pre-registered:
+
+- **Post-gain fails**: a post-gain pedestal would not move between ISO 100 and ISO 1550 at 400 ms, and it
+  moves by 120-300 DN.
+- **Pre-gain also fails**: `R = S(1550)/S(100)` would then be 1.0 ± 0.1, and it is not (below).
+- **`R` is not usable as a criterion**, and is recorded rather than interpreted: 20.6 ± 7.6,
+  16.0 ± 4.1, 4921 (channel 2 diverges, because its `S(100)` crosses zero in two cycles and one cycle
+  alone gives R = 34 376), 8.6 ± 5.1. The fact that channels 0 and 1 bracket the post-gain prediction of
+  15.5 is not evidence for post-gain: a black level that moves by 300 DN enters the numerator and
+  denominator of `R` as well, so `R` cannot discriminate the hypothesis that `dD` already rejected.
+- **The outcome is "anything else"**: recorded as unexplained, and the dense scan keeps ISO 100.
+
+**Saturation guard passes**: maximum `peak_saturated_fraction` 3.75e-07 against a 0.01 gate, so the
+ISO 1550 half is not rejected for saturation. It is rejected as an ISO lever because the black moves.
+
+### 9.1 Diagnostic: what ISO 1550 did to the annulus, and why it is not promoted
+
+Not a pre-registered criterion, and not a decision. `S(1550)` uses each ISO 1550 band block against the
+ISO 1550 dark that closes its own cycle.
+
+| channel | S(1550) (DN) | SEM | σ | DN/px | own null max (DN) | S / null max | S(100) / null max |
+|---|---|---|---|---|---|---|---|
+| 0 B | +1113.7 | 64.4 | 17.3 | 0.1385 | 115.2 | 9.7 | 1.20 |
+| 1 G | +1035.6 | 87.9 | 11.8 | 0.1288 | 322.4 | 3.2 | 1.59 |
+| 2 G | +999.4 | 38.3 | 26.1 | 0.1242 | 107.5 | 9.3 | 1.18 |
+| 3 R | +564.1 | 40.2 | 14.0 | 0.0702 | 132.2 | 4.3 | 0.24 |
+
+The ISO 1550 arm measures the same annulus 12-26σ against its own adjacent dark and 3.2-9.7x the null
+excursion of the same darks, against 1.2-1.6x at ISO 100. Referred back to the ISO 100 gain (dividing
+the 1550 arm by the nominal 15.5), its annulus uncertainty is 2.5-5.7 DN against 11.9-25.9 DN for the
+ISO 100 arm. This is a real lead and it is the one result of P0c that points at a better weak-band
+setting.
+
+It is nevertheless **not** promoted to a dense-scan setting, for three reasons that are all in the data:
+
+1. The mechanism that moves the black with ISO is unexplained. A gain-dependent black *structure* that
+   happens to sit on the annulus would produce exactly the observed pattern, so `S(1550)` is not yet
+   known to be optical signal rather than an ISO-dependent reference error.
+2. The annulus-to-core fraction is not ISO-invariant in channel 3: the annulus is 4.8 % of the core sum
+   at ISO 100 and 12.7 % at ISO 1550, a factor of 2.6, while the same ratio stays within 0.79-0.88 in
+   channels 0 and 1. A scaled copy of the same halo would keep the fraction fixed; a black artefact
+   would not.
+3. Section 4.2 says "anything else ... the dense scan keeps ISO 100". Promoting ISO 1550 now would be
+   exactly the post-hoc threshold change that section 4.3 forbids, and the dense scan is not blocked on
+   it.
+
+Using ISO 1550 for the weak bands therefore requires its own pre-registration, with an ISO-matched
+adjacent dark per block and a null test on the ISO 1550 darks at the precision being claimed.
+
+## 10. What this changes for the dense scan
+
+- **ISO stays 100**, as pre-registered. P0b's ISO conclusions for the core are not reopened, and this
+  run adds no reason to reopen them.
+- **The weak-band design should use many short batches, not one long batch.** That is the one thing 4.1
+  established, and it is the mechanism the P0b amendment named as the only supported remedy. At N = 7
+  the annulus uncertainty is 23-26 DN combined, i.e. ~0.0030 DN/px per channel; more cycles keep
+  improving it as `1/sqrt(N)`.
+- **The null test travels with every weak-band number.** A multi-batch mean at 3.2-3.7σ with a
+  same-session null maximum only 1.2-1.6x smaller is not a measured wing. The dense scan should compute
+  the split-half null on its own darks for the same estimator and quote it beside the signal.
+- **400 nm channel 3 (R) is not measurable** at 0.62σ with a null maximum 4x its signal, and **750 nm is
+  not measured at all.** Neither changes: 750 nm was excluded from this run deliberately.
+- **No PSF, no model parameter, no tier, no protocol change.** The frozen 21-band `reconstruction`
+  protocol still consumes system A's kernels and is untouched.
+
+## 11. Artefacts and reproduction
+
+Durable copies live in the dataset's `qc/` directory beside the 32 plan directories:
+
+| file | what it is |
+|---|---|
+| `p0c-check.json` | every quantity in sections 8 and 9: levels, SEM, null tests, dD and dD′, R, S(1550), centre sensitivity, frame-1 and whole-frame checks |
+| `p0c-center.json` | per-plan centroids and the session mean centre |
+| `p0c-session-summary.json` | per-plan batches, frames, bytes, camera means, saturation |
+| `p0c_check.py` | 4.1, the null tests, 4.2, the saturation audit |
+| `p0c_gate.py` | the per-block 4.3 gates of section 7.2 |
+| `p0c_center.py`, `p0c_summary.py`, `chref.py`, `frames.py`, `stage.py` | centre check, summary, per-channel reference and archive readers |
+| `configuration.json`, `plan-packet/` | the authorised configuration and the 33-file plan packet |
+
+`p0c_gate.py` prints the table of section 7.2 and is the only place the gate verdicts are decided.
+`p0c_check.py` carries the invalidation itself as `FAILED = {23}` with the reason in its docstring, and
+derives `CYCLES` from it, so the N = 7 used in sections 8 and 9 cannot be lost by re-running it. No
+hardware was used for any of these; they read the archived frames only. The camera, the phone and the
+FieldSpec were not touched after plan `0031`.

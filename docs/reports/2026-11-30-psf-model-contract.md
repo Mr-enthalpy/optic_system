@@ -41,7 +41,45 @@ The system B preflight sessions P0 and P0b are now closed and QC'd. Their result
   unaccepted, and does not touch the frozen 21-band `reconstruction` protocol. A model run that reports
   a 400 or 750 nm outer wing as validated against these sessions would be misusing the evidence.
 
-## Original proposal (read with amendments above)
+## 2026-12-11 amendment 2 — what P0c settles about the weak-band annulus and about ISO
+
+P0c tested the two remedies that the P0b amendment left open, in one capture that shared a single set of
+darks: many short batches, and ISO 1550 as a way to lift the annulus signal off the black. Both were
+pre-registered before the first frame. Evidence: [the P0c report](2026-12-11-oap-splitter-p0c.md)
+sections 7-11.
+
+- **Multi-batch averaging is real, and it is still not a detection.** At N = 7 valid cycles the
+  per-channel dark-batch SEM is 19.0 / 11.9 / 12.2 / 14.9 DN, and the 400 nm annulus is
+  +86.4 / +88.4 / +56.4 / +14.5 DN, i.e. 3.65 / 3.70 / 2.18 / 0.62 sigma (0.0108 / 0.0110 / 0.0070 /
+  0.0018 DN/px). The same darks, split 4|3, produce maximum differences of 72.1 / 55.5 / 47.8 / 61.7 DN -
+  only 1.2-1.6x smaller than the signal in the three channels that pass, and 4x larger in channel 3.
+  So the offset does average down as independent batches, and the resulting mean is still not
+  distinguishable from a structured residual of comparable size. **No 400 or 750 nm outer-wing number
+  may enter the model**, and any future one must be quoted with this null computed on its own darks.
+  750 nm remains unmeasured.
+- **ISO is closed for the annulus, and not in the simple pre-gain/post-gain way.** Between ISO 100 and
+  ISO 1550 at 400 ms the annulus black level moves by 120-300 DN, with blue and red moving together and
+  the two green tiles together, and the light-history term (intra-cycle plus cycle-boundary readings,
+  which cancels the ISO shift) is only -22 to +6 DN. A post-gain pedestal would not move; a pre-gain one
+  would leave the signal ratio at 1.0. Neither holds, the mechanism is unexplained, and the dense scan
+  keeps **ISO 100**. The ISO 1550 annulus signal is 12-26 sigma and 3.2-9.7x its own null, and referred
+  to the ISO 100 gain its uncertainty is 2.5-5.7 DN against 11.9-25.9 DN - a real lead, but not
+  admitted: a gain-dependent black structure would look the same, and channel 3's annulus-to-core
+  fraction changes by 2.6x between the two ISOs. Using ISO 1550 for weak bands needs its own
+  pre-registration, not this amendment.
+- **The batch-common offset is spatially structured, not a pedestal.** The whole-frame batch mean moves
+  by 0.148 DN across the 16 dark blocks while one channel's annulus level moves by ~150 DN, and
+  8041 px x 150 DN contributes 0.151 DN to the mean of 7.99 M pixels - quantitatively consistent. This
+  is why corner-patch referencing and any whole-frame black model cannot remove it, and why the remedy
+  is many batches with a null test rather than a better global black estimate.
+- **Each session's centre is its own.** P0c's session centre is (1607.73, 841.06), a further
+  (-0.68, -1.01) px from P0b's, with a 0.65 / 1.54 px spread. The 4.1 and 4.2 verdicts are unchanged
+  under the P0b centre and under per-cycle centres, but pixels from different sessions must be paired
+  with an explicit offset.
+- **No parameter, tier or admission changes.** This adds and removes no model parameter, leaves
+  T1/T2/T3 unaccepted, and does not touch the frozen 21-band `reconstruction` protocol.
+
+
 
 Status: **design contract only. No model was implemented, no parameter was
 fitted, no result exists.** This document exists so the next session starts from
@@ -52,6 +90,8 @@ written into R0c and committed before the fit runs.
 Applies to **system B only** (Axon 20 front camera through the phone's own
 display, 50 um pinhole at 750 mm, f = 3.56 mm, f/2). System A's LCD pitch, pupil
 mask and display mapping are not inputs here; see the apparatus register.
+
+## Original proposal (read with amendments above)
 
 ## 1. What replaces "calibrate and use a measured PSF"
 
