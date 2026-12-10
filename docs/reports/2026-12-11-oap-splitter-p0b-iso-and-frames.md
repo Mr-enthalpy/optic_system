@@ -1,0 +1,137 @@
+# P0b: ISO check and the weak-band frame budget
+
+Date: 2026-12-11. Apparatus: system B (`G0_OAP_SPLIT_20261211_P0B`). Hardware: **not executed**.
+Plan packet: `outputs/p0_oap_split_20261211` (10 plans, 264 frames, 4.12 GiB).
+Configuration: [`2026-12-11-oap-splitter-p0b.json`](2026-12-11-oap-splitter-p0b.json).
+Predecessor: [`2026-12-10-p0-oap-execution.md`](2026-12-10-p0-oap-execution.md).
+
+This note answers two questions that had to be settled before P0b could be planned: what ISO can
+actually do for a weak band, and how many frames the weak bands need. Both are answered from the
+archived P0 data and the phone's own camera characteristics; nothing here is a new capture.
+
+## 1. What ISO means on this camera
+
+`phone-inventory.json` (read from the device, not assumed):
+
+| camera | facing | sensitivityRange | maxAnalogSensitivity | postRawSensitivityBoostRange | maxFrameDuration |
+|---|---|---|---|---|---|
+| 0 | 1 | 100–1600 | 1600 | 100–3199 | 30.0 s |
+| 1 (front, used) | 0 | 100–6200 | **1550** | 100–3199 | 426.6 ms |
+
+Three separate facts follow, and they must not be merged:
+
+1. **ISO 100–1550 is real analog gain.** `android.sensor.maxAnalogSensitivity = 1550` is the
+   advertised ceiling of the analog path. Above 1550 the difference is applied digitally.
+2. **`postRawSensitivityBoostRange` is not ours.** It ranges to 3199 but only applies to the
+   YUV/JPEG path; P0 and P0b capture `RAW_SENSOR`, where it has no effect.
+3. **Gain cannot create photons.** Raising ISO at fixed exposure multiplies signal and noise by
+   the same factor, so SNR is unchanged. Raising ISO to shorten exposure loses photons
+   proportionally: 400 ms → 26 ms at ISO 1550 is 15.5× fewer photons, i.e. SNR worse by 3.9×.
+
+The one benefit analog gain can give is reducing *quantisation* noise relative to the signal. That
+benefit only exists if the ADC quantisation is comparable to the read noise. It is not:
+
+| band | shot slope (DN/DN) | implied conversion | read floor |
+|---|---|---|---|
+| 550 nm | 0.326 | 3.07 e-/DN | 5.13 DN (15.8 e-) |
+| 450 nm | 0.725 | 1.38 e-/DN | 2.80 DN (3.9 e-) |
+| 650 nm | 0.216 | 4.64 e-/DN | 2.95 DN (13.7 e-) |
+
+The per-band conversions disagree (1.4–4.6 e-/DN), so the ladder cannot pin the true conversion
+gain; that is a limit of the archived exposure ladder, not a result. The conclusion does not depend
+on it. The ratio of read noise to the quantisation noise floor is `read_dn · √12`, which is
+independent of the conversion: **9.7–17.8** across the three bands. Read noise sits an order of
+magnitude above quantisation, so there is no gain headroom to recover, under any of the fits.
+
+**Decision: ISO is rejected as a lever for the weak bands.** P0b keeps ISO 100 everywhere except
+for one deliberate test pair, so the rejection is measured rather than argued:
+
+- `..._0007_preflight`: 400 nm, 102.4 ms, ISO 100, 3 frames
+- `..._0008_preflight`: 400 nm, 102.4 ms, ISO 1550, 3 frames
+
+If RAW scales by ≈15.5 in DN and the noise scales with it, the gain reaches the sensor but does not
+improve SNR. If the ratio is ≈1, ISO does not reach the RAW stream at all, which is a stronger
+negative. Either outcome closes the question.
+
+## 2. The weak bands are not photon-limited at 60 frames
+
+Frame stacking reduces white noise as √N, so the naive requirement for the weakest 400 nm outer
+tile (SNR 0.29 in a 6-frame P0 batch) is about 640 frames. That estimate is wrong, because the
+6-frame scatter is not white noise:
+
+| band @ 400 ms | single-frame scatter | white prediction | ratio |
+|---|---|---|---|
+| 400 outer, per channel | 47–100 DN | 43 DN | 1.1–2.3 |
+| 400 near, per channel | 18–31 DN | 19 DN | 0.9–1.6 |
+| 650 outer, per channel | 129–286 DN | 70 DN | 1.9–4.1 |
+
+The excess is a **per-batch global black offset**, common to the whole frame, not speckle:
+
+- every one of six signal-free corner/mid patches moves together (e.g. 400 ms post-dark minus
+  pre-dark is +0.014 to +0.021 DN on all six patches);
+- the difference image is flat at block scale (8×6 block means spread 0.006 DN);
+- the offset flips sign with exposure and does not track time monotonically
+  (400 ms: +0.018 DN; 102.4 ms: −0.017 DN).
+
+For an 8044-pixel single-channel tile this offset is 145 DN, while the white-noise term of a
+60-frame stack is 43.3/√60 = 5.6 DN. **60 frames already puts photon noise 26× below the identified
+systematic**, so adding frames does not buy anything; 640 frames would still be dominated by the
+offset. The correct next target is the offset, not the exposure time.
+
+A second P0 defect is visible in the same data: **frame 1 of a batch is systematically offset** by
+up to +0.10 DN at 400 ms (and −0.05 DN at 0.1 ms), while frames 2–6 sit at the 0.001–0.003 DN white
+floor. P0 averaged all six frames, which biased every batch mean by up to 0.017 DN. P0b reserves
+one frame per batch as a discard; the 60-frame stacks keep 59.
+
+The four Bayer tiles are reported separately by QC for a physical reason, not a bookkeeping one:
+at 400 nm the front camera's BGGR channels respond differently, so the band-minus-dark difference
+has a row-parity structure of −0.060 DN that is uniform over the whole frame (column parity is
+0.005 DN). Any per-tile average must stay per-channel.
+
+## 3. Design response
+
+The only lever that addresses the offset is **temporal proximity of the reference**, so 400 nm gets
+a dedicated 400 ms dark immediately before it. This costs no extra operator action: the opening
+dark block already needs the stop inserted, so the tight bracket is taken at the end of that block
+while the stop is still in.
+
+| # | plan | content | frames |
+|---|---|---|---|
+| 0000 | dark | 8-exposure opening bracket (stop in) | 48 |
+| 0001 | dark | 400 ms only, tight bracket (stop still in) | 6 |
+| 0002 | 400 nm | 400 ms deep stack | 60 |
+| 0003 | 750 nm | 400 ms deep stack | 60 |
+| 0004 | 550 nm | 800, 1200 µs | 12 |
+| 0005 | 450 nm | 4800, 6400 µs | 12 |
+| 0006 | 650 nm | 1600, 2000 µs | 12 |
+| 0007 | 400 nm | 102.4 ms, ISO 100 | 3 |
+| 0008 | 400 nm | 102.4 ms, ISO 1550 | 3 |
+| 0009 | dark | 8-exposure closing bracket (stop in) | 48 |
+
+Stop operations: insert for 0000–0001, remove for 0002–0008, insert for 0009. Three actions, the
+same count as the previously approved session bracket. The 400 nm light block then starts within a
+few minutes of a 400 ms dark instead of up to 26 min away.
+
+Estimated cost at the P0 cadence (~9–12 s per frame including export and archive): about 45–50 min
+and 4.12 GiB.
+
+## 4. What this does not establish
+
+- No data was taken. `hardware_authorized` stays `false`; nothing here advances scientific admission
+  or the Meta pin.
+- 60 frames is justified as *sufficient*, not as a demonstration that the 400 nm outer wing is
+  measurable. Whether the tight bracket removes enough of the offset is a P0b question.
+- The conversions in §1 are inconsistent across bands; only the k-independent read-versus-
+  quantisation ratio is used.
+- The offset's time structure is unknown between the P0 brackets. If it is a step process rather
+  than a slow drift, a tighter bracket will not help and P0b will show that.
+- ISO behaviour of the RAW stream is *predicted*, not yet measured; plans 0007/0008 exist to measure
+  it.
+
+## 5. Supporting artefacts
+
+- `outputs/p0_oap_split_20261210_ops/ptc.py` → `photon-transfer.json` (photon transfer curve).
+- `outputs/p0_oap_split_20261210_ops/phone-inventory.json` (device camera characteristics; the adb
+  startup banner that had polluted the file was stripped and the polluted copy kept as
+  `phone-inventory.json.banner-polluted.bak`).
+- `outputs/p0_oap_split_20261211/preparation.json` (deterministic packet manifest).

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "optical_state_id": "G0_OAP_SPLIT_20261211_P0B",
+  "protocol_id": "P0-OAP-SPLIT-v2-exposure",
+  "hardware_authorized": false,
+  "field_binding_complete": true,
+  "source_description": "Same optical state as G0_OAP_SPLIT_20261210 (LBTEK PS05-50H 50 um, aperture to OAP 105 mm, OAP to splitting plane 200 mm, via that plane to phone UDC outer screen 745 mm; T to tilted Axon 20, R to centered bare fiber 10 mm from the splitting plane). The common dark stop was removed by the operator on 2026-12-11 and is re-inserted for the dark blocks of this plan; P0b repeats only per-band exposure and frame-count selection and the ISO check, it does not re-register the geometry.",
+  "geometric_path_mm": 850,
+  "aperture_um": 50,
+  "display_state": "Fixed black; operator must record actual display and environment at preflight",
+  "iso": 100,
+  "frames": 6,
+  "exposures_us": [
+    800,
+    1200,
+    1600,
+    2000,
+    4800,
+    6400,
+    102400,
+    400000
+  ],
+  "reserved_wavelengths_nm": [
+    425,
+    475,
+    525,
+    575,
+    625,
+    675,
+    725
+  ],
+  "sequence": [
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        400000
+      ]
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 400,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        400000
+      ],
+      "frames": 60
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 750,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        400000
+      ],
+      "frames": 60
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 550,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        800,
+        1200
+      ]
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 450,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        4800,
+        6400
+      ]
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 650,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        1600,
+        2000
+      ]
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 400,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        102400
+      ],
+      "iso": 100,
+      "frames": 3
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 400,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development",
+      "exposures_us": [
+        102400
+      ],
+      "iso": 1550,
+      "frames": 3
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "preflight",
+      "block": "P0b",
+      "data_partition": "development"
+    }
+  ],
+  "field_record": {
+    "pinhole_model": "LBTEK PS05-50H",
+    "aperture_source": "operator-confirmed model and nominal diameter",
+    "reported_mm": {
+      "pinhole_to_oap": 105,
+      "oap_to_splitter": 200,
+      "oap_to_phone": 745,
+      "splitter_to_fieldspec_inlet": 10
+    },
+    "phone_port": "T",
+    "fieldspec_port": "R",
+    "shared_dark": "opaque stop before pinhole, inserted for the opening dark block and for the closing dark block, removed otherwise",
+    "endpoint_notes": "Distances follow the beam between the aperture, OAP incidence point, splitting plane, UDC screen surface and bare-fiber facet.",
+    "phone_mount_and_display": "Tilted intentionally for ghost separation. Fixed black planned. Mount has no mechanical angle readout.",
+    "fieldspec_mount_and_coupling": "Bare fiber centered on reflected beam, longitudinal axis parallel to beam.",
+    "p0b_intent": "Per-band exposure search for 550/450/650. ISO test at 400 nm, 102.4 ms, ISO 100 vs the advertised maximum analog sensitivity 1550. Deep stacks of 60 frames at 400 ms for the two weak bands 400/750. The 400 nm stack is immediately preceded by a dedicated 400 ms dark while the stop is still inserted for the opening dark block, so the weak band gets a tight dark bracket without an extra stop operation.",
+    "p0b_design_notes": [
+      "ISO 100-1550 is real analog gain (android.sensor.maxAnalogSensitivity=1550) and above 1550 is digital; postRawSensitivityBoostRange only affects YUV/JPEG, not RAW_SENSOR.",
+      "Gain cannot create photons, and the archived photon transfer curve puts read noise at 2.8-5.1 DN against a quantisation term well below 1 DN, so ISO cannot raise SNR at a fixed exposure.",
+      "Frame 1 of a batch is systematically offset (up to +0.10 DN at 400 ms), so one frame per batch is reserved as a discard and the deep stacks use 60 frames to leave 59.",
+      "The limiting term for the weak outer wing is a per-batch global black offset of 0.02-0.06 DN between the opening and closing dark block, not photon noise; 60 frames already puts white noise an order of magnitude below it."
+    ]
+  }
+}

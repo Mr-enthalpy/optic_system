@@ -37,6 +37,23 @@ def test_per_item_exposures_and_iso_override_the_default(tmp_path):
         assert not (tmp_path/'bad').exists()
 
 
+def test_per_item_frames_override_the_default(tmp_path):
+    c = config()
+    c['sequence'][1]['exposures_us'] = [400000]
+    c['sequence'][1]['frames'] = 36
+    result = prepare(c, tmp_path/'frames')
+    anchor = json.loads((tmp_path/'frames'/result['entries'][1]['plan']).read_text())
+    assert [b['frames'] for b in anchor['batches']] == [36]
+    assert result['entries'][1]['frames'] == 36
+    assert [b['frames'] for b in json.loads(
+        (tmp_path/'frames'/result['entries'][2]['plan']).read_text())['batches']] == [6, 6]
+    for bad in ({'frames': 0}, {'frames': -6}, {'frames': 6.0}, {'frames': True}):
+        c = config(); c['sequence'][1]['frames'] = bad['frames']
+        with pytest.raises(ValueError):
+            prepare(c, tmp_path/'bad')
+        assert not (tmp_path/'bad').exists()
+
+
 def test_reserved_data_cannot_leak_into_preflight(tmp_path):
     c=config();c['sequence']=[dict(role='preflight',wavelength_nm=425)]
     with pytest.raises(ValueError,match='Reserved'):prepare(c,tmp_path/'bad')
