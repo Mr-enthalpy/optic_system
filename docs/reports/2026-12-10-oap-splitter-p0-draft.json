@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "optical_state_id": "G0_OAP_SPLIT_20261210",
+  "protocol_id": "P0-OAP-SPLIT-v1-draft",
+  "hardware_authorized": false,
+  "field_binding_complete": false,
+  "source_description": "LBTEK PS05-50H pinhole, 50 um nominal, OAP for collimation, non-polarizing splitter: T to Axon 20 UDC, R to FieldSpec. Shared dark: insert opaque stop upstream of pinhole. Operator reports pinhole-OAP 105 mm, OAP-splitter 200 mm, OAP-phone 745 mm, splitter-FieldSpec inlet 10 mm. See 2026-12-10-oap-splitter-setup.md for endpoint and pose binding.",
+  "geometric_path_mm": null,
+  "aperture_um": 50,
+  "display_state": "Fixed black; operator must record actual display and environment at preflight",
+  "iso": 100,
+  "frames": 6,
+  "exposures_us": [
+    100,
+    400,
+    1600,
+    6400,
+    25600,
+    102400,
+    400000
+  ],
+  "reserved_wavelengths_nm": [
+    425,
+    475,
+    525,
+    575,
+    625,
+    675,
+    725
+  ],
+  "sequence": [
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 550,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 450,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 650,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 400,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    },
+    {
+      "role": "preflight",
+      "wavelength_nm": 750,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    },
+    {
+      "role": "dark",
+      "wavelength_nm": null,
+      "module": "preflight",
+      "block": "P0",
+      "data_partition": "development"
+    }
+  ],
+  "field_record": {
+    "pinhole_model": "LBTEK PS05-50H",
+    "aperture_source": "operator-confirmed model and nominal diameter",
+    "reported_mm": {
+      "pinhole_to_oap": 105,
+      "oap_to_splitter": 200,
+      "oap_to_phone": 745,
+      "splitter_to_fieldspec_inlet": 10
+    },
+    "phone_port": "T",
+    "fieldspec_port": "R",
+    "shared_dark": "opaque stop before pinhole",
+    "endpoint_notes": null,
+    "phone_mount_and_display": null,
+    "fieldspec_mount_and_coupling": null
+  }
+}
