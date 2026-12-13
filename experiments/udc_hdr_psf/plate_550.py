@@ -106,23 +106,40 @@ def link_archive(destination, plan, attempt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--hardware', action='store_true', required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--hardware', action='store_true')
+    mode.add_argument('--qc-only', action='store_true', help='Rebuild QC for an archived cross block')
     parser.add_argument('--ops', type=Path, required=True)
     parser.add_argument('--dense-ops', type=Path, required=True)
-    parser.add_argument('--index', type=int, choices=range(16), required=True)
+    parser.add_argument('--index', type=int, required=True)
+    parser.add_argument('--cross', action='store_true', help='Plate cross-wavelength control')
+    parser.add_argument('--plate-ops', type=Path)
+    parser.add_argument('--tls-serial')
+    parser.add_argument('--sdk-dir')
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--session', default='E1_PLATE_550_01',
                         help='session directory under both roots; the registered session is the default')
     args = parser.parse_args()
     if args.attempt < 1:
         parser.error('Expected a positive attempt number')
-    os.environ.update(UDC_PACKET='e1_plate_550_01', UDC_SESSION=args.session)
+    if args.qc_only and (not args.cross or args.index % 4 != 3):
+        parser.error('QC recovery requires --cross and the closing dark index')
+    if args.cross:
+        if not args.plate_ops or not args.tls_serial or not args.sdk_dir:
+            parser.error('Cross control requires --plate-ops, --tls-serial and --sdk-dir')
+        if args.session != 'E1_PLATE_CROSS_01':
+            parser.error('Expected --session E1_PLATE_CROSS_01')
+    if not 0 <= args.index < (48 if args.cross else 16):
+        parser.error('Plan index outside the registered sequence')
+    packet = 'e1_plate_cross_01' if args.cross else 'e1_plate_550_01'
+    os.environ.update(UDC_PACKET=packet, UDC_SESSION=args.session)
     root = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(args.ops.resolve()), str(root)]
     import stage
     from scripts.prepare_udc_condition import prepare
 
-    source = root / 'docs/reports/2026-12-13-plate-550.json'
+    name = 'cross' if args.cross else '550'
+    source = root / f'docs/reports/2026-12-13-plate-{name}.json'
     with TemporaryDirectory() as tmp:
         expected = Path(tmp) / 'packet'
         manifest = prepare(json.loads(source.read_bytes()), expected)
@@ -135,6 +152,27 @@ def main():
         previous = Path(manifest['entries'][args.index - 1]['plan']).stem
         if not (stage.dest / previous / 'gravity-link.json').is_file():
             raise RuntimeError('Previous plan requires audit or recovery')
+    if args.cross:
+        sys.path.insert(0, str(args.plate_ops.resolve()))
+        import plate_center
+        if __package__:
+            from . import plate_qc as qc
+        else:
+            import plate_qc as qc
+        center_file = stage.dest / 'frozen-center.json'
+        if args.qc_only:
+            close_block(qc, stage, plate_center, args.index + 1, center_file)
+            return
+        if args.index > 1 and not center_file.exists():
+            raise RuntimeError('First anchor has no frozen center')
+        if args.index == 0 and not (stage.dest / 'gravity-baseline.json').exists():
+            stage.dest.mkdir(parents=True, exist_ok=True)
+            from gravity_baseline import read as baseline_read
+            qc.baseline(stage.dest, baseline_read, store)
+        if args.index and args.index % 4 == 0:
+            last = qc.read(stage.dest / f'qc-{args.index:02}.json')
+            if last['session'] != args.session or last['count'] != args.index or not last['passed']:
+                raise RuntimeError('Previous block has no passing QC')
     from level import SERIAL
     adb = [stage.adbp, '-s', SERIAL]
 
@@ -143,7 +181,20 @@ def main():
 
     def confirm():
         state = 'INSERTED' if entry['role'] == 'dark' else 'REMOVED'
-        if input(f'{plan}: confirm stop {state}, 550 nm stable and condition verified: ') != state:
+        folder = stage.dest / 'gravity' / plan / str(args.attempt)
+        wave = entry['wavelength_nm']
+        if args.cross and wave is not None:
+            prior = next((e['wavelength_nm'] for e in reversed(manifest['entries'][:args.index])
+                          if e['wavelength_nm'] is not None), None)
+            code = (f'import sys, os\nsys.path.insert(0, {stage.rrepo!r})\n'
+                    f'os.environ["TLS_C1_SDK_DIR"] = {args.sdk_dir!r}\n'
+                    f'serial = {args.tls_serial!r}\nwave = {wave!r}\n'
+                    f'prior = {prior!r}\n')
+            control = Path(__file__).with_name('plate_wave.py').read_text(encoding='utf8')
+            result = json.loads(stage.remote(code + control))
+            store(folder / 'tls.json', result)
+            print(result, flush=True)
+        if input(f'{plan}: confirm stop {state}, condition verified: ') != state:
             raise RuntimeError('Condition unconfirmed')
         store(stage.dest / 'gravity' / plan / str(args.attempt) / 'condition.json',
               dict(confirmed_utc=datetime.now(timezone.utc).isoformat(), stop=state))
@@ -159,6 +210,26 @@ def main():
 
     run_plan(stage.dest, plan, args.attempt, read, confirm,
              lambda: call(args.ops / 'capture_one.py'), finish)
+    if args.cross:
+        record = qc.evidence(stage, args.index)
+        print(record, flush=True)
+        if args.index == 1:
+            store(center_file, dict(center=qc.bind(plate_center)))
+        if args.index % 4 == 3:
+            close_block(qc, stage, plate_center, args.index + 1, center_file)
+
+
+def close_block(qc, stage, center, count, center_file):
+    report = qc.evaluate(stage, center, count, qc.read(center_file)['center'])
+    path = stage.dest / f'qc-{count:02}.json'
+    if path.exists():
+        if qc.read(path) != report:
+            raise RuntimeError('QC differs from the saved result')
+    else:
+        store(path, report)
+    print(report['blocks'][-1], 'cumulative pass:', report['passed'])
+    if not report['passed']:
+        raise SystemExit('Pause: block QC failed')
 
 
 if __name__ == '__main__':
