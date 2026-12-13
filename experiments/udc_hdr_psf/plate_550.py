@@ -111,10 +111,12 @@ def main():
     parser.add_argument('--dense-ops', type=Path, required=True)
     parser.add_argument('--index', type=int, choices=range(16), required=True)
     parser.add_argument('--attempt', type=int, default=1)
+    parser.add_argument('--session', default='E1_PLATE_550_01',
+                        help='session directory under both roots; the registered session is the default')
     args = parser.parse_args()
     if args.attempt < 1:
         parser.error('Expected a positive attempt number')
-    os.environ.update(UDC_PACKET='e1_plate_550_01', UDC_SESSION='E1_PLATE_550_01')
+    os.environ.update(UDC_PACKET='e1_plate_550_01', UDC_SESSION=args.session)
     root = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(args.ops.resolve()), str(root)]
     import stage
