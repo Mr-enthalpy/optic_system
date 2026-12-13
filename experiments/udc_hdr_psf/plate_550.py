@@ -127,8 +127,8 @@ def main():
     if args.cross:
         if not args.plate_ops or not args.tls_serial or not args.sdk_dir:
             parser.error('Cross control requires --plate-ops, --tls-serial and --sdk-dir')
-        if args.session != 'E1_PLATE_CROSS_01':
-            parser.error('Expected --session E1_PLATE_CROSS_01')
+        if not args.session.startswith('E1_PLATE_CROSS_'):
+            parser.error('Expected an E1_PLATE_CROSS_* session')
     if not 0 <= args.index < (48 if args.cross else 16):
         parser.error('Plan index outside the registered sequence')
     packet = 'e1_plate_cross_01' if args.cross else 'e1_plate_550_01'
@@ -153,7 +153,10 @@ def main():
         if not (stage.dest / previous / 'gravity-link.json').is_file():
             raise RuntimeError('Previous plan requires audit or recovery')
     if args.cross:
-        sys.path.insert(0, str(args.plate_ops.resolve()))
+        # plate_center lives only in the private ops directory, but that directory
+        # also holds the frozen 550-only plate_qc.py; append it so the committed
+        # cross-QC module in this directory is not shadowed.
+        sys.path.append(str(args.plate_ops.resolve()))
         import plate_center
         if __package__:
             from . import plate_qc as qc
