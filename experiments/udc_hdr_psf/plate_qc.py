@@ -8,6 +8,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.optimize import minimize
 
+DARK_GAP_MAX_MIN = 25.0
+
 if __package__:
     from . import plate_actions
     from .anchor_displacement import displacement
@@ -202,7 +204,7 @@ def evaluate(stage, center, count, xy):
         dark = [float((raw[i][:, core].astype(float)-64).sum(1).mean()) for i in (lo, hi)]
         gap = (records[hi]['midpoint_ms']-records[lo]['midpoint_ms'])/60000
         blocks.append(dict(first=lo, dark_dn=dark, gap_min=gap))
-        block_ok = 0 < gap <= 20 and max(map(abs, dark)) < 50
+        block_ok = 0 < gap <= DARK_GAP_MAX_MIN and max(map(abs, dark)) < 50
         if actions:
             elapsed = (times[lo+2].mean()-times[lo+1].mean())/1e9
             timing_ok = abs(elapsed-plate_actions.TARGET_SECONDS) <= plate_actions.TOLERANCE
@@ -273,6 +275,7 @@ def evaluate(stage, center, count, xy):
     if actions:
         extra['continue_allowed'] = bool(continue_allowed)
     return dict(session=stage.dest.name, count=count, center=list(xy), passed=bool(passed), **extra,
+                dark_gap_limit_min=DARK_GAP_MAX_MIN,
                 frequencies=frequencies.tolist() if frequencies is not None else None,
                 records=records, blocks=blocks, pairs=pairs)
 

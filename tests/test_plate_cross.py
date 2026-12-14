@@ -136,6 +136,7 @@ def test_all_cross_plans(tmp_path, monkeypatch, actions):
         assert len(moves) == 16 and sum(moves) == 4
         report = plate_qc.read(dest/'qc-24.json')
         assert report['continue_allowed'] and not report['passed']
+        assert report['dark_gap_limit_min'] == 25.0
         assert len([p for p in report['pairs'] if p['within_block']]) == 6
         assert len(list(dest.glob('gravity/*/*/insert.json'))) == 2
         assert len(list(dest.glob('gravity/*/*/remove.json'))) == 2
@@ -149,6 +150,21 @@ def test_all_cross_plans(tmp_path, monkeypatch, actions):
         timing.write_text('{"elapsed":370}')
         assert not plate_qc.evaluate(stage, None, 4, (150, 150))['continue_allowed']
         timing.write_bytes(original)
+        last = dest / Path(entries[3]['plan']).stem / 'verified-plan-audit.json'
+        original_audit = last.read_bytes()
+        audit = json.loads(original_audit)
+        audit[0]['start_ms'] += 540000
+        audit[0]['end_ms'] += 540000
+        last.write_text(json.dumps(audit))
+        relaxed = plate_qc.evaluate(stage, None, 4, (150, 150))
+        assert relaxed['blocks'][0]['gap_min'] == pytest.approx(21.0)
+        assert relaxed['continue_allowed']
+        audit[0]['start_ms'] += 300000
+        audit[0]['end_ms'] += 300000
+        last.write_text(json.dumps(audit))
+        assert plate_qc.evaluate(stage, None, 4, (150, 150))['blocks'][0]['gap_min'] == pytest.approx(26.0)
+        assert not plate_qc.evaluate(stage, None, 4, (150, 150))['continue_allowed']
+        last.write_bytes(original_audit)
         raw[:, 150, 150] += 51
         assert not plate_qc.evaluate(stage, None, 4, (150, 150))['continue_allowed']
         return
