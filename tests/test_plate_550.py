@@ -113,3 +113,35 @@ def test_entry_offline(tmp_path, monkeypatch):
     plate.main()
     assert calls == ['gravity', 'capture_one.py', 'gravity', 'one_ref_dense.py', 'audit.py']
     assert (tmp_path / plan / 'gravity-link.json').exists()
+
+def test_override_requires_matching_qc(tmp_path):
+    import hashlib
+
+    qc = tmp_path / 'qc-08.json'
+    qc.write_text('{"session": "S", "count": 8}')
+    digest = hashlib.sha256(qc.read_bytes()).hexdigest()
+    source = tmp_path / 'override.json'
+
+    def write(payload):
+        source.write_text(json.dumps(payload))
+
+    valid = dict(session='S', index=8, qc_sha256=digest, reason='operator chose to continue')
+    write(dict(valid, session='other'))
+    with pytest.raises(RuntimeError):
+        plate.check_override(source, digest, 8, 'S', tmp_path)
+    write(dict(valid, qc_sha256='0'*64))
+    with pytest.raises(RuntimeError):
+        plate.check_override(source, digest, 8, 'S', tmp_path)
+    write(dict(valid, reason='   '))
+    with pytest.raises(RuntimeError):
+        plate.check_override(source, digest, 8, 'S', tmp_path)
+
+    write(valid)
+    record = plate.check_override(source, digest, 8, 'S', tmp_path)
+    archived = tmp_path / 'override-qc-08.json'
+    assert record['reason'] == 'operator chose to continue'
+    assert json.loads(archived.read_bytes())['qc_sha256'] == digest
+    assert plate.check_override(source, digest, 8, 'S', tmp_path)['qc'] == 'qc-08.json'
+    source.write_text(json.dumps(dict(valid, qc_sha256='1'*64)))
+    with pytest.raises(RuntimeError):
+        plate.check_override(source, digest, 8, 'S', tmp_path)

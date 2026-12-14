@@ -88,6 +88,28 @@ def run_plan(destination, plan, attempt, read, prepare, capture, finish):
     link_archive(destination, plan, attempt)
 
 
+def check_override(path, digest, index, session, dest):
+    """Validate a logged authorization to continue past a failed block QC.
+
+    The record must name this session and index and must carry the SHA256 of the
+    rejected QC file, so continuation cannot silently ignore the failed block.
+    """
+    record = json.loads(path.read_bytes())
+    if record.get('session') != session or record.get('index') != index:
+        raise RuntimeError('Override does not name this session and index')
+    if record.get('qc_sha256') != digest or not str(record.get('reason') or '').strip():
+        raise RuntimeError('Override does not match the failed block QC')
+    kept = dest / f'override-qc-{index:02}.json'
+    if kept.exists():
+        archived = json.loads(kept.read_bytes())
+        if archived.get('qc_sha256') != digest:
+            raise RuntimeError('Conflicting archived override')
+        return archived
+    store(kept, dict(record, qc=f'qc-{index:02}.json', source=path.name,
+                     utc=datetime.now(timezone.utc).isoformat()))
+    return json.loads(kept.read_bytes())
+
+
 def link_archive(destination, plan, attempt):
     target = destination / plan
     folder = destination / 'gravity' / plan / str(attempt)
@@ -120,6 +142,8 @@ def main():
     parser.add_argument('--tls-serial')
     parser.add_argument('--sdk-dir')
     parser.add_argument('--attempt', type=int, default=1)
+    parser.add_argument('--override-qc', type=Path,
+                        help='--actions only: logged authorization for a failed previous block QC')
     parser.add_argument('--session', default='E1_PLATE_550_01',
                         help='session directory under both roots; the registered session is the default')
     args = parser.parse_args()
@@ -128,6 +152,8 @@ def main():
     monitored = args.cross or args.actions
     if args.file_confirm and not args.actions:
         parser.error('--file-confirm is for --actions only')
+    if args.override_qc and not args.actions:
+        parser.error('--override-qc is for --actions only')
     if args.qc_only and (not monitored or args.index % 4 != 3):
         parser.error('QC recovery requires --cross or --actions and the closing dark index')
     if monitored:
@@ -188,7 +214,11 @@ def main():
         if args.index and args.index % 4 == 0:
             last = qc.read(stage.dest / f'qc-{args.index:02}.json')
             if last['session'] != args.session or last['count'] != args.index or not last['continue_allowed' if args.actions else 'passed']:
-                raise RuntimeError('Previous block has no passing QC')
+                if not (args.actions and args.override_qc):
+                    raise RuntimeError('Previous block has no passing QC')
+                digest = hashlib.sha256((stage.dest / f'qc-{args.index:02}.json').read_bytes()).hexdigest()
+                record = check_override(args.override_qc, digest, args.index, args.session, stage.dest)
+                print(f'Override accepted for failed qc-{args.index:02}.json: {record["reason"]}')
     from level import SERIAL
     adb = [stage.adbp, '-s', SERIAL]
 
