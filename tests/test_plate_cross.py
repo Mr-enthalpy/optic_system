@@ -39,14 +39,21 @@ def test_wrong_grating_and_start():
     assert mono.current == 550
 
 
-def test_all_cross_plans(tmp_path, monkeypatch):
+@pytest.mark.parametrize('actions', [False, True])
+def test_all_cross_plans(tmp_path, monkeypatch, actions):
     config = Path(plate_550.__file__).parents[2] / 'docs/reports/2026-12-13-plate-cross.json'
+    if actions:
+        config = config.with_name('2026-12-14-plate-actions.json')
     packet = tmp_path / 'packet'
     manifest = prepare(json.loads(config.read_bytes()), packet)
     entries = manifest['entries']
-    assert [e['wavelength_nm'] for e in entries[2::4]] == [
-        550, 450, 650, 500, 600, 550, 550, 600, 500, 650, 450, 550]
-    dest = tmp_path / 'E1_PLATE_CROSS_01'
+    if actions:
+        assert [e['module'] for e in entries[2::4]] == ['action_'+a for a in 'ABCCBA']
+        assert all(e['wavelength_nm'] in (None, 550) for e in entries)
+    else:
+        assert [e['wavelength_nm'] for e in entries[2::4]] == [
+            550, 450, 650, 500, 600, 550, 550, 600, 500, 650, 450, 550]
+    dest = tmp_path / ('E1_PLATE_ACTIONS_01' if actions else 'E1_PLATE_CROSS_01')
     mono = Mono()
     moves = []
     calls = []
@@ -100,7 +107,9 @@ def test_all_cross_plans(tmp_path, monkeypatch):
     monkeypatch.setenv('UDC_PACKET', 'offline')
     monkeypatch.setenv('UDC_SESSION', 'offline')
     monkeypatch.setattr(plate_550.subprocess, 'run', call)
-    monkeypatch.setattr(plate_550.time, 'sleep', lambda seconds: None)
+    clock = [1000.]
+    monkeypatch.setattr(plate_550.time, 'time', lambda: clock[0])
+    monkeypatch.setattr(plate_550.time, 'sleep', lambda seconds: clock.__setitem__(0, clock[0]+seconds))
     monkeypatch.setattr('builtins.input', lambda prompt: 'INSERTED' if 'INSERTED' in prompt else 'REMOVED')
     monkeypatch.setattr(plate_qc, 'bind', lambda _: (150., 150.))
     y, x = np.indices((300, 300))
@@ -110,18 +119,39 @@ def test_all_cross_plans(tmp_path, monkeypatch):
     dark = np.zeros_like(light)
 
     def load(center, i, origin):
-        return raw, dark if i%4 in (0, 3) else light, np.arange(5)+100.*i
+        return raw, dark if i%4 in (0, 3) else light, np.arange(5)+420e9*i
 
     monkeypatch.setattr(plate_qc, 'load', load)
     # Full numerical path is replayed separately on archived RAW.
     monkeypatch.setattr(plate_qc, 'carriers', lambda *args: None)
-    monkeypatch.setattr(plate_qc, 'compare', lambda *args: dict(stable=True))
-    for i in range(48):
-        monkeypatch.setattr(sys, 'argv', ['test', '--hardware', '--cross', '--index', str(i),
+    monkeypatch.setattr(plate_qc, 'compare', lambda *args: dict(stable=not actions, valid=True))
+    monkeypatch.setattr(plate_qc, 'displacement', lambda *args: (np.zeros(2), 1., .1))
+    for i in range(len(entries)):
+        monkeypatch.setattr(sys, 'argv', ['test', '--hardware', '--actions' if actions else '--cross', '--index', str(i),
                             '--session', dest.name, '--tls-serial', 'fake', '--sdk-dir', '.',
                             '--ops', '.', '--dense-ops', '.', '--plate-ops', '.'])
         plate_550.main()
-    assert calls == ['capture_one.py', 'one_ref_dense.py', 'audit.py']*48
+    assert calls == ['capture_one.py', 'one_ref_dense.py', 'audit.py']*len(entries)
+    if actions:
+        assert len(moves) == 16 and sum(moves) == 4
+        report = plate_qc.read(dest/'qc-24.json')
+        assert report['continue_allowed'] and not report['passed']
+        assert len([p for p in report['pairs'] if p['within_block']]) == 6
+        assert len(list(dest.glob('gravity/*/*/insert.json'))) == 2
+        assert len(list(dest.glob('gravity/*/*/remove.json'))) == 2
+        assert len(list(dest.glob('gravity/*/*/post.json'))) == 24
+        for i in range(1, 24, 4):
+            first, second = [plate_qc.read(dest/'gravity'/Path(entries[j]['plan']).stem/'1/launch.json')
+                             for j in (i, i+1)]
+            assert second['epoch']-first['epoch'] == 420
+        timing = dest/'gravity'/Path(entries[2]['plan']).stem/'1/completed.json'
+        original = timing.read_bytes()
+        timing.write_text('{"elapsed":370}')
+        assert not plate_qc.evaluate(stage, None, 4, (150, 150))['continue_allowed']
+        timing.write_bytes(original)
+        raw[:, 150, 150] += 51
+        assert not plate_qc.evaluate(stage, None, 4, (150, 150))['continue_allowed']
+        return
     assert len(moves) == 24 and sum(moves) == 16
     assert len(list(dest.glob('gravity/*/*/pre.json'))) == 48
     assert len(list(dest.glob('gravity/*/*/post.json'))) == 48
@@ -133,3 +163,19 @@ def test_all_cross_plans(tmp_path, monkeypatch):
     (dest / Path(entries[0]['plan']).stem / 'reference/0/spectrum.csv').write_bytes(b'bad')
     with pytest.raises(ValueError, match='corrupt reference'):
         plate_qc.evidence(stage, 0)
+
+
+def test_manual_pair_requires_distinct_tokens(tmp_path, monkeypatch):
+    from experiments.udc_hdr_psf import plate_actions
+    def reply(_):
+        for event, state in [('insert', 'INSERTED'), ('remove', 'REMOVED')]:
+            token = tmp_path / f'{event}-token.txt'
+            if (tmp_path / f'{event}-ready.json').exists() and not token.exists():
+                token.write_text(state)
+                return
+        pytest.fail('Missing prompt')
+    monkeypatch.setattr(plate_actions.time, 'sleep', reply)
+    for event, state in [('insert', 'INSERTED'), ('remove', 'REMOVED')]:
+        plate_actions.confirm(tmp_path, event, state, plate_550.store, True)
+        with pytest.raises(RuntimeError, match='Stale'):
+            plate_actions.confirm(tmp_path, event, state, plate_550.store, True)

@@ -9,8 +9,10 @@ from scipy.ndimage import gaussian_filter
 from scipy.optimize import minimize
 
 if __package__:
+    from . import plate_actions
     from .anchor_displacement import displacement
 else:
+    import plate_actions
     from anchor_displacement import displacement
 
 
@@ -32,7 +34,11 @@ def evidence(stage, index):
             or link['plan'] != plan or row['exposure_us'] != 400000):
         raise ValueError(f'{plan}: inconsistent batch link')
     folder = stage.dest / 'gravity' / plan / str(link['attempt'])
-    if entry['module'] == 'plate_cross' and entry['wavelength_nm'] is not None:
+    action = entry['module'].startswith('action_')
+    intervention = None
+    if action:
+        intervention = plate_actions.verify(folder, entry, index % 4, read)
+    if (action or entry['module'] == 'plate_cross') and entry['wavelength_nm'] is not None:
         tls = read(folder / 'tls.json')
         status = tls['final']
         if (status['grating'] != 1 or status['moving'] or not status['connected']
@@ -58,7 +64,8 @@ def evidence(stage, index):
     for filename, key in [('spectrum.bin', 'raw_sha256'), ('spectrum.csv', 'csv_sha256')]:
         if digest(ref.parent / filename) != doc[key]:
             raise ValueError(f'{plan}: corrupt reference')
-    return dict(index=index, reference=doc['measurement_id'], gravity=gravity,
+    extra = dict(intervention=intervention) if action else {}
+    return dict(index=index, reference=doc['measurement_id'], gravity=gravity, **extra,
                 midpoint_ms=(row['start_ms'] + row['end_ms']) / 2)
 
 
@@ -181,6 +188,8 @@ def evaluate(stage, center, count, xy):
     rng = np.random.default_rng(20261204)
     bootstrap = [rng.integers(0, 5, (2000, 5)) for _ in records]
     observations, history, pairs, blocks = {}, {}, [], []
+    actions = stage.m['entries'][0]['module'].startswith('action_')
+    continue_allowed = True
     passed = True
     frequencies = None
     for lo in range(0, count, 4):
@@ -193,7 +202,17 @@ def evaluate(stage, center, count, xy):
         dark = [float((raw[i][:, core].astype(float)-64).sum(1).mean()) for i in (lo, hi)]
         gap = (records[hi]['midpoint_ms']-records[lo]['midpoint_ms'])/60000
         blocks.append(dict(first=lo, dark_dn=dark, gap_min=gap))
-        passed &= 0 < gap <= 20 and max(map(abs, dark)) < 50
+        block_ok = 0 < gap <= 20 and max(map(abs, dark)) < 50
+        if actions:
+            elapsed = (times[lo+2].mean()-times[lo+1].mean())/1e9
+            timing_ok = abs(elapsed-plate_actions.TARGET_SECONDS) <= plate_actions.TOLERANCE
+            event = records[lo+2]['intervention']
+            timing_ok &= 179 <= event['start_s'] <= 270 and event['start_s'] <= event['end_s'] <= 360
+            blocks[-1].update(action=stage.m['entries'][lo]['module'], interval_s=float(elapsed),
+                              timing_ok=bool(timing_ok))
+            block_ok = block_ok and bool(timing_ok)
+        continue_allowed &= block_ok
+        passed &= block_ok
         for i in (lo+1, lo+2):
             wave = stage.m['entries'][i]['wavelength_nm']
             w = (times[i]-times[lo].mean())/(times[hi].mean()-times[lo].mean())
@@ -208,6 +227,7 @@ def evaluate(stage, center, count, xy):
             records[i].update(nm=wave, phase_snr=snr, phase_dn=[float(v[0]) for v in values[1:]],
                               support=support, clipped=clipped, usable=usable, flux=float(values[0][0]))
             if wave == 550:
+                continue_allowed &= usable
                 passed &= usable
                 if i == 1:
                     frequencies = carriers(image.mean(0), x, y)
@@ -218,6 +238,14 @@ def evaluate(stage, center, count, xy):
                 old, old_stats = observations[j]
                 result = compare(old, image, local, x, y, frequencies if wave == 550 else None)
                 limit = flux_limit(old_stats, values[0])
+                if actions:
+                    within = j == lo+1 and i == lo+2
+                    result['within_block'] = within
+                    result['signed_flux'] = float(2*(values[0][0]-old_stats[0])/(values[0][0]+old_stats[0]))
+                    if within:
+                        result['same_frame_xy'] = [displacement(u, v, local)[0].tolist()
+                                                   for u, v in zip(old, image)]
+                    continue_allowed &= result['valid'] and limit <= .05
                 pairs.append(dict(a=j, b=i, nm=wave, flux_limit=limit, **result))
                 if wave == 550:
                     passed &= result['stable'] and limit <= .05
@@ -241,7 +269,10 @@ def evaluate(stage, center, count, xy):
         if limits is not None:
             row['axis_exceeds'] = (np.abs(row['delta_mg']) > limits).tolist()
         row['angle_deg'] = float(np.degrees(np.arctan2(np.linalg.norm(np.cross(g, baseline)), g@baseline)))
-    return dict(session=stage.dest.name, count=count, center=list(xy), passed=bool(passed),
+    extra = {}
+    if actions:
+        extra['continue_allowed'] = bool(continue_allowed)
+    return dict(session=stage.dest.name, count=count, center=list(xy), passed=bool(passed), **extra,
                 frequencies=frequencies.tolist() if frequencies is not None else None,
                 records=records, blocks=blocks, pairs=pairs)
 

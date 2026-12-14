@@ -112,7 +112,10 @@ def main():
     parser.add_argument('--ops', type=Path, required=True)
     parser.add_argument('--dense-ops', type=Path, required=True)
     parser.add_argument('--index', type=int, required=True)
-    parser.add_argument('--cross', action='store_true', help='Plate cross-wavelength control')
+    protocol = parser.add_mutually_exclusive_group()
+    protocol.add_argument('--actions', action='store_true')
+    parser.add_argument('--file-confirm', action='store_true')
+    protocol.add_argument('--cross', action='store_true', help='Plate cross-wavelength control')
     parser.add_argument('--plate-ops', type=Path)
     parser.add_argument('--tls-serial')
     parser.add_argument('--sdk-dir')
@@ -122,16 +125,24 @@ def main():
     args = parser.parse_args()
     if args.attempt < 1:
         parser.error('Expected a positive attempt number')
-    if args.qc_only and (not args.cross or args.index % 4 != 3):
-        parser.error('QC recovery requires --cross and the closing dark index')
-    if args.cross:
+    monitored = args.cross or args.actions
+    if args.file_confirm and not args.actions:
+        parser.error('--file-confirm is for --actions only')
+    if args.qc_only and (not monitored or args.index % 4 != 3):
+        parser.error('QC recovery requires --cross or --actions and the closing dark index')
+    if monitored:
         if not args.plate_ops or not args.tls_serial or not args.sdk_dir:
             parser.error('Cross control requires --plate-ops, --tls-serial and --sdk-dir')
-        if not args.session.startswith('E1_PLATE_CROSS_'):
+        if args.actions and args.session != 'E1_PLATE_ACTIONS_01':
+            parser.error('Expected E1_PLATE_ACTIONS_01')
+        if args.cross and not args.session.startswith('E1_PLATE_CROSS_'):
             parser.error('Expected an E1_PLATE_CROSS_* session')
-    if not 0 <= args.index < (48 if args.cross else 16):
+    size = 24 if args.actions else 48 if args.cross else 16
+    if not 0 <= args.index < size:
         parser.error('Plan index outside the registered sequence')
     packet = 'e1_plate_cross_01' if args.cross else 'e1_plate_550_01'
+    if args.actions:
+        packet = 'e1_plate_actions_01'
     os.environ.update(UDC_PACKET=packet, UDC_SESSION=args.session)
     root = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(args.ops.resolve()), str(root)]
@@ -140,6 +151,8 @@ def main():
 
     name = 'cross' if args.cross else '550'
     source = root / f'docs/reports/2026-12-13-plate-{name}.json'
+    if args.actions:
+        source = root / 'docs/reports/2026-12-14-plate-actions.json'
     with TemporaryDirectory() as tmp:
         expected = Path(tmp) / 'packet'
         manifest = prepare(json.loads(source.read_bytes()), expected)
@@ -152,7 +165,7 @@ def main():
         previous = Path(manifest['entries'][args.index - 1]['plan']).stem
         if not (stage.dest / previous / 'gravity-link.json').is_file():
             raise RuntimeError('Previous plan requires audit or recovery')
-    if args.cross:
+    if monitored:
         # plate_center lives only in the private ops directory, but that directory
         # also holds the frozen 550-only plate_qc.py; append it so the committed
         # cross-QC module in this directory is not shadowed.
@@ -174,7 +187,7 @@ def main():
             qc.baseline(stage.dest, baseline_read, store)
         if args.index and args.index % 4 == 0:
             last = qc.read(stage.dest / f'qc-{args.index:02}.json')
-            if last['session'] != args.session or last['count'] != args.index or not last['passed']:
+            if last['session'] != args.session or last['count'] != args.index or not last['continue_allowed' if args.actions else 'passed']:
                 raise RuntimeError('Previous block has no passing QC')
     from level import SERIAL
     adb = [stage.adbp, '-s', SERIAL]
@@ -182,19 +195,29 @@ def main():
     def read():
         return json.loads(stage.remote(f'adb = {adb!r}\n' + READ_CACHE))
 
+    def tune(wave, prior):
+        code = (f'import sys, os\nsys.path.insert(0, {stage.rrepo!r})\n'
+                f'os.environ["TLS_C1_SDK_DIR"] = {args.sdk_dir!r}\n'
+                f'serial = {args.tls_serial!r}\nwave = {wave!r}\n'
+                f'prior = {prior!r}\n')
+        control = Path(__file__).with_name('plate_wave.py').read_text(encoding='utf8')
+        return json.loads(stage.remote(code + control))
+
     def confirm():
-        state = 'INSERTED' if entry['role'] == 'dark' else 'REMOVED'
         folder = stage.dest / 'gravity' / plan / str(args.attempt)
+        if args.actions:
+            if __package__:
+                from .plate_actions import act
+            else:
+                from plate_actions import act
+            act(stage, args.index, folder, entry['module'], tune, store, args.file_confirm)
+            return
+        state = 'INSERTED' if entry['role'] == 'dark' else 'REMOVED'
         wave = entry['wavelength_nm']
         if args.cross and wave is not None:
             prior = next((e['wavelength_nm'] for e in reversed(manifest['entries'][:args.index])
                           if e['wavelength_nm'] is not None), None)
-            code = (f'import sys, os\nsys.path.insert(0, {stage.rrepo!r})\n'
-                    f'os.environ["TLS_C1_SDK_DIR"] = {args.sdk_dir!r}\n'
-                    f'serial = {args.tls_serial!r}\nwave = {wave!r}\n'
-                    f'prior = {prior!r}\n')
-            control = Path(__file__).with_name('plate_wave.py').read_text(encoding='utf8')
-            result = json.loads(stage.remote(code + control))
+            result = tune(wave, prior)
             store(folder / 'tls.json', result)
             print(result, flush=True)
         if input(f'{plan}: confirm stop {state}, condition verified: ') != state:
@@ -213,7 +236,7 @@ def main():
 
     run_plan(stage.dest, plan, args.attempt, read, confirm,
              lambda: call(args.ops / 'capture_one.py'), finish)
-    if args.cross:
+    if monitored:
         record = qc.evidence(stage, args.index)
         print(record, flush=True)
         if args.index == 1:
@@ -231,7 +254,9 @@ def close_block(qc, stage, center, count, center_file):
     else:
         store(path, report)
     print(report['blocks'][-1], 'cumulative pass:', report['passed'])
-    if not report['passed']:
+    if 'continue_allowed' in report:
+        print('Position is an endpoint. Continue allowed:', report['continue_allowed'])
+    if not report.get('continue_allowed', report['passed']):
         raise SystemExit('Pause: block QC failed')
 
 
