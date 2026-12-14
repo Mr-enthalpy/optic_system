@@ -5,7 +5,7 @@
 
 ## 当前位置
 
-**当前待授权 M01–M06 单动作对照。** [预登记](reports/2026-12-14-plate-actions.md) · [执行交接](reports/2026-12-14-plate-actions-handoff.md) · [配置](reports/2026-12-14-plate-actions.json)。独立 E1_PLATE_ACTIONS_01，A 保持、B 仅插拔、C 仅调谐，ABC/CBA 各一遍。已在开发机制包，模拟执行和位置回放完成，未启动实验。每块 550 双锚目标间隔 420 s。新组仅将有效的位移超限作为观察终点，继续条件见预登记。原 X04 及密集组仍暂停。
+**E1_PLATE_ACTIONS_01 已在 M01 块 QC 的时间闸门失败并暂停于 M01 后暗（计划 0003）。** [预登记](reports/2026-12-14-plate-actions.md) · [执行交接](reports/2026-12-14-plate-actions-handoff.md) · [配置](reports/2026-12-14-plate-actions.json)。独立 E1_PLATE_ACTIONS_01，A 保持、B 仅插拔、C 仅调谐，ABC/CBA 各一遍。已完成 M01 四计划（0000–0003）：四份相机归档、四扫描参考与全部重力见证有效，A 组双锚中点间隔 420.193 s（目标 420±45 s）、动作窗口 start_s=180.001 / end_s=180.042 s，位移（最大 0.101 px）、通量（−0.062%，上界 0.627%）、SNR（最低 128.4）、重力（最大轴向变化 0.077 mg）、暗核心（0.0 / −8.6 DN）均通过。但 `qc-04.json` 的连续暗中点间隔 **20.8157 min > 20 min**（0000 中点 14:31:37.745 UTC 到 0003 中点 14:52:26.687 UTC，超出 48.9 s），故 `passed=false, continue_allowed=false`。按冻结协议停在 M01 末尾，未启动 M02，未修改阈值、未重拍；现场遮光片保持插入。私有偏差记录 `outputs/e1_plate_actions_01_ops/deviations.md`。原 X04 及密集组仍暂停。
 
 **X03 已离线复核，维持暂停。** [位移、饱和及动作窗口复核](reports/2026-12-14-x03-position-review.md)。0005→0009 的三项位移 0.9492 / 0.9014 / 0.9965 px，原判为边界，未通过稳定性门。五组同序帧、四象限及多环均支持约 −0.92 px 的 y 偏移。重力对近 +x 转轴不敏感。后续使用独立 M 组。X04 及密集组均未启动。
 
