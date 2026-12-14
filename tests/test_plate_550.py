@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -145,3 +146,26 @@ def test_override_requires_matching_qc(tmp_path):
     source.write_text(json.dumps(dict(valid, qc_sha256='1'*64)))
     with pytest.raises(RuntimeError):
         plate.check_override(source, digest, 8, 'S', tmp_path)
+
+def test_replacement_config_is_one_b_block(tmp_path):
+    config = Path(plate.__file__).parents[2] / 'docs/reports/2026-12-15-plate-actions-b-replacement.json'
+    manifest = prepare(json.loads(config.read_bytes()), tmp_path / 'packet')
+    entries = manifest['entries']
+    assert len(entries) == 4
+    assert [e['role'] for e in entries] == ['dark', 'anchor', 'anchor', 'dark']
+    assert [e['module'] for e in entries] == ['action_B'] * 4
+    assert [e['wavelength_nm'] for e in entries] == [None, 550, 550, None]
+    assert {e['block'] for e in entries} == {'M02R'}
+    assert manifest['optical_state_id'] == 'OAP_SPLIT_PLATE_ACTIONS_02'
+    assert all(Path(e['plan']).stem.startswith('OAP_SPLIT_PLATE_ACTIONS_02_') for e in entries)
+
+
+def test_replacement_session_requires_config(monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['offline', '--ops', '.', '--dense-ops', '.', '--index', '0',
+                                      '--hardware', '--actions', '--session', 'E1_PLATE_ACTIONS_02'])
+    with pytest.raises(SystemExit):
+        plate.main()
+    monkeypatch.setattr(sys, 'argv', ['offline', '--ops', '.', '--dense-ops', '.', '--index', '0',
+                                      '--hardware', '--actions', '--session', 'other_session'])
+    with pytest.raises(SystemExit):
+        plate.main()

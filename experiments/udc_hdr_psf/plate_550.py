@@ -144,6 +144,8 @@ def main():
     parser.add_argument('--attempt', type=int, default=1)
     parser.add_argument('--override-qc', type=Path,
                         help='--actions only: logged authorization for a failed previous block QC')
+    parser.add_argument('--config', type=Path,
+                        help='--actions only: replacement preparation config; defaults to the registered one')
     parser.add_argument('--session', default='E1_PLATE_550_01',
                         help='session directory under both roots; the registered session is the default')
     args = parser.parse_args()
@@ -154,21 +156,26 @@ def main():
         parser.error('--file-confirm is for --actions only')
     if args.override_qc and not args.actions:
         parser.error('--override-qc is for --actions only')
+    if args.config and not args.actions:
+        parser.error('--config is for --actions only')
     if args.qc_only and (not monitored or args.index % 4 != 3):
         parser.error('QC recovery requires --cross or --actions and the closing dark index')
     if monitored:
         if not args.plate_ops or not args.tls_serial or not args.sdk_dir:
             parser.error('Cross control requires --plate-ops, --tls-serial and --sdk-dir')
-        if args.actions and args.session != 'E1_PLATE_ACTIONS_01':
-            parser.error('Expected E1_PLATE_ACTIONS_01')
+        if args.actions:
+            if not args.session.startswith('E1_PLATE_ACTIONS_'):
+                parser.error('Expected an E1_PLATE_ACTIONS_* session')
+            if args.session != 'E1_PLATE_ACTIONS_01' and not args.config:
+                parser.error('A replacement actions session requires --config')
         if args.cross and not args.session.startswith('E1_PLATE_CROSS_'):
             parser.error('Expected an E1_PLATE_CROSS_* session')
-    size = 24 if args.actions else 48 if args.cross else 16
-    if not 0 <= args.index < size:
+    size = 48 if args.cross else 16
+    if not args.actions and not 0 <= args.index < size:
         parser.error('Plan index outside the registered sequence')
     packet = 'e1_plate_cross_01' if args.cross else 'e1_plate_550_01'
     if args.actions:
-        packet = 'e1_plate_actions_01'
+        packet = os.environ.get('UDC_PACKET', 'e1_plate_actions_01')
     os.environ.update(UDC_PACKET=packet, UDC_SESSION=args.session)
     root = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(args.ops.resolve()), str(root)]
@@ -178,13 +185,15 @@ def main():
     name = 'cross' if args.cross else '550'
     source = root / f'docs/reports/2026-12-13-plate-{name}.json'
     if args.actions:
-        source = root / 'docs/reports/2026-12-14-plate-actions.json'
+        source = args.config or root / 'docs/reports/2026-12-14-plate-actions.json'
     with TemporaryDirectory() as tmp:
         expected = Path(tmp) / 'packet'
         manifest = prepare(json.loads(source.read_bytes()), expected)
         for path in expected.glob('*.json'):
             if path.read_bytes() != (stage.packet / path.name).read_bytes():
                 raise ValueError(f'Packet mismatch: {path.name}')
+    if not 0 <= args.index < len(manifest['entries']):
+        parser.error('Plan index outside the registered sequence')
     entry = manifest['entries'][args.index]
     plan = Path(entry['plan']).stem
     if args.index:
